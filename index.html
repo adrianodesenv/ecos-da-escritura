@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Frases da Bíblia que conversam entre si: do grito de Jesus na cruz ao Salmo 22 e além.">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Ecos da Escritura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Literata:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: uma coluna de leitura larga; o texto bíblico no centro, as frases marcadas como marca-texto, o grafo logo abaixo e o mapa Antigo x Novo no fim. */
+:root {
+  --paper: #F2F5F8;
+  --card: #FFFFFF;
+  --ink: #17202C;
+  --muted: #536072;
+  --line: #D3DBE4;
+  --old: #8A5A14;
+  --old-soft: #F6EAD6;
+  --new: #1F5C99;
+  --new-soft: #DEE9F6;
+  --mark: #FFE07A;
+  --mark-hover: #FFCF33;
+  --mark-ink: #1C1A0C;
+  --focus: #1F5C99;
+  --display: "Alegreya", Georgia, "Times New Roman", serif;
+  --read: "Literata", Georgia, "Times New Roman", serif;
+  --ui: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --scale: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10151C; --card: #18202A; --ink: #EEF2F6; --muted: #A4B0BE; --line: #2B3645;
+    --old: #E3B267; --old-soft: #33291A; --new: #82B5EB; --new-soft: #172A3F;
+    --mark: #5C4C0E; --mark-hover: #7A6513; --mark-ink: #FFF3C0; --focus: #82B5EB;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10151C; --card: #18202A; --ink: #EEF2F6; --muted: #A4B0BE; --line: #2B3645;
+  --old: #E3B267; --old-soft: #33291A; --new: #82B5EB; --new-soft: #172A3F;
+  --mark: #5C4C0E; --mark-hover: #7A6513; --mark-ink: #FFF3C0; --focus: #82B5EB;
+  color-scheme: dark;
+}
+html { font-size: calc(17px * var(--scale)); }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--ui); font-size: 1rem; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 56px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* Barra de comandos */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 10px;
+}
+.bar .spacer { flex: 1; }
+.btn {
+  min-height: 48px; padding: 0 16px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink);
+  font: 700 1rem/1 var(--ui); display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--focus); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.big { font-size: 1.05rem; }
+.size { display: inline-flex; gap: 6px; }
+.size .btn { min-width: 52px; justify-content: center; padding: 0 10px; }
+
+/* Cabeçalho */
+header { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+h1 { font: 700 2.3rem/1.1 var(--display); margin: 0; text-wrap: balance; }
+.lead { margin: 0; font-size: 1.1rem; color: var(--muted); max-width: 60ch; }
+.lead mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 4px; font-weight: 700; }
+.steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.steps li { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+.steps b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: .95rem; }
+
+/* Caminho percorrido */
+.trail { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .95rem; color: var(--muted); }
+.trail button { font: inherit; color: var(--ink); background: none; border: 0; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.trail .here { color: var(--ink); font-weight: 700; padding: 6px 4px; }
+
+/* Cartão do texto */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: clamp(18px, 4vw, 32px); display: flex; flex-direction: column; gap: 16px;
+  scroll-margin-top: 90px;
+}
+.tag { align-self: flex-start; font-weight: 700; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
+.tag.old { background: var(--old-soft); color: var(--old); }
+.tag.new { background: var(--new-soft); color: var(--new); }
+.ref { font: 700 2rem/1.15 var(--display); margin: 0; text-wrap: balance; }
+.ptitle { margin: -8px 0 0; font-size: 1.15rem; color: var(--muted); }
+.scripture { font-family: var(--read); font-size: 1.32rem; line-height: 1.8; margin: 0; max-width: 62ch; }
+.elo {
+  font: inherit; font-weight: 600; color: var(--mark-ink); background: var(--mark);
+  border: 0; border-radius: 6px; padding: 2px 5px; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.elo:hover { background: var(--mark-hover); }
+.elo .seta { font-family: var(--ui); text-decoration: none; display: inline-block; margin-left: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.simple { background: var(--paper); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.simple h3 { margin: 0; font-size: .85rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.simple p { margin: 0; font-size: 1.12rem; max-width: 62ch; }
+.psalm-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Conexões */
+section > h2 { font: 700 1.6rem/1.2 var(--display); margin: 0 0 4px; }
+.hint { margin: 0 0 12px; color: var(--muted); }
+.graph { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 8px; }
+.graph svg { display: block; width: 100%; height: auto; min-width: 340px; }
+.conns { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.conn {
+  width: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+  background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+  padding: 14px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center;
+}
+.conn:hover { border-color: var(--focus); }
+.conn .dot { width: 14px; height: 14px; border-radius: 50%; grid-row: span 2; }
+.conn .dot.old { background: var(--old); }
+.conn .dot.new { background: var(--new); }
+.conn .cref { font-weight: 700; font-size: 1.12rem; min-width: 0; }
+.conn .cref small { font-weight: 400; color: var(--muted); font-size: .95rem; }
+.conn .quote { font-family: var(--read); font-style: italic; color: var(--muted); min-width: 0; grid-column: 2; }
+.conn .go { grid-row: 1 / span 2; grid-column: 3; font-weight: 700; color: var(--focus); white-space: nowrap; }
+.conn .seen { font-size: .8rem; font-weight: 700; color: var(--muted); }
+
+/* SVG */
+svg text { font-family: var(--ui); }
+.edge { fill: none; stroke: var(--line); stroke-width: 2; }
+.edge.on { stroke: var(--ink); stroke-width: 2.5; }
+.edge.dim { opacity: .5; }
+.node { cursor: pointer; }
+.node rect { stroke-width: 2; }
+.node.old rect { fill: var(--old-soft); stroke: var(--old); }
+.node.new rect { fill: var(--new-soft); stroke: var(--new); }
+.node text { fill: var(--ink); font-size: 13px; font-weight: 700; }
+.node.center rect { fill: var(--ink); stroke: var(--ink); }
+.node.center text { fill: var(--paper); font-size: 15px; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 4; }
+.node:focus { outline: none; }
+.node.faded { opacity: .55; }
+.colhead { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; color: var(--muted); font-size: .95rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.progress { font-weight: 700; color: var(--ink); }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 14px; }
+footer p { margin: 0; max-width: 65ch; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.9rem; }
+  .ref { font-size: 1.65rem; }
+  .scripture { font-size: 1.2rem; }
+  .bar .label-long { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { animation: chega .35s ease-out; }
+  @keyframes chega { from { transform: translateY(6px); opacity: .6; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="bar" aria-label="Comandos">
+    <button class="btn big" id="voltar" type="button">← Voltar</button>
+    <button class="btn" id="inicio" type="button">Início</button>
+    <button class="btn" id="irMapa" type="button">Mapa<span class="label-long">&nbsp;completo</span></button>
+    <span class="spacer"></span>
+    <span class="size" role="group" aria-label="Tamanho da letra">
+      <button class="btn" id="menor" type="button" aria-label="Diminuir a letra">A−</button>
+      <button class="btn" id="maior" type="button" aria-label="Aumentar a letra">A+</button>
+    </span>
+  </nav>
+
+  <header>
+    <h1>Ecos da Escritura</h1>
+    <p class="lead">Frases da Bíblia que conversam entre si. Toque nas frases <mark>marcadas em amarelo</mark> para ir até o outro texto onde elas aparecem.</p>
+    <ol class="steps">
+      <li><b>1</b><span>Leia o texto do cartão.</span></li>
+      <li><b>2</b><span>Toque numa frase amarela.</span></li>
+      <li><b>3</b><span>Veja onde ela aparece em outra parte da Bíblia. Para voltar, toque em “Voltar”.</span></li>
+    </ol>
+  </header>
+
+  <div class="trail" id="trail" aria-label="Seu caminho"></div>
+
+  <article class="card" id="card" aria-live="polite"></article>
+
+  <section aria-labelledby="h-conv">
+    <h2 id="h-conv">Este texto conversa com</h2>
+    <p class="hint">Cada bolinha é outro texto ligado a este. Toque numa delas, ou num botão da lista.</p>
+    <div class="graph" id="ego"></div>
+    <ul class="conns" id="conns"></ul>
+  </section>
+
+  <section aria-labelledby="h-mapa" id="mapa">
+    <h2 id="h-mapa">Mapa de todas as conexões</h2>
+    <p class="hint">À esquerda, textos escritos antes de Jesus. À direita, textos escritos depois. Cada linha é uma ponte entre eles. <span class="progress" id="progress"></span></p>
+    <div class="graph" id="full"></div>
+    <div class="legend">
+      <span><i style="background:var(--old)"></i>Antigo Testamento</span>
+      <span><i style="background:var(--new)"></i>Novo Testamento</span>
+      <span>✓ = você já leu</span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Textos baseados na tradução de João Ferreira de Almeida, com trechos encurtados (indicados por …). As explicações “em palavras simples” são um apoio à leitura, não substituem a Bíblia completa.</p>
+  </footer>
+</div>
+
+<script>
+const P = {
+  mt27: { ref: "Mateus 27:45-46", short: "Mateus 27:46", t: "new", title: "O grito na cruz",
+    text: "E desde a hora sexta [houve trevas sobre toda a terra|am8], até à hora nona. E perto da hora nona exclamou Jesus em alta voz, dizendo: Eli, Eli, lemá sabactâni; isto é, [Deus meu, Deus meu, por que me desamparaste?|sl22a]",
+    simple: "A hora sexta é o meio-dia e a hora nona são três da tarde. Na cruz, Jesus gritou a primeira frase de um cântico muito antigo, o Salmo 22. Quem ouvia a primeira linha lembrava do salmo inteiro, como quando alguém canta o começo de uma música conhecida." },
+  mt27b: { ref: "Mateus 27:39-43", short: "Mateus 27:43", t: "new", title: "As zombarias",
+    text: "E os que passavam blasfemavam dele, [meneando a cabeça|sl22a] … [Confiou em Deus; livre-o agora, se o ama|sl22a]; porque disse: Sou Filho de Deus.",
+    simple: "As pessoas que zombavam de Jesus repetiram, sem perceber, quase as mesmas palavras escritas no Salmo 22, uns mil anos antes. Menear a cabeça é balançar a cabeça para debochar." },
+  sl22a: { ref: "Salmo 22:1, 7-8", short: "Salmo 22:1", t: "old", title: "O salmo começa com um grito", next: "sl22b",
+    text: "[Deus meu, Deus meu, por que me desamparaste?|mt27] Por que te alongas do meu auxílio e das palavras do meu bramido? … Todos os que me veem zombam de mim, estendem os lábios e [meneiam a cabeça|mt27b], dizendo: [Confiou no Senhor, que o livre|mt27b]; livre-o, pois nele tem prazer.",
+    simple: "O rei Davi escreveu este cântico cerca de mil anos antes de Jesus. Ele fala de alguém que sofre, se sente sozinho e é cercado por gente que zomba dele. Os cristãos leem aqui um retrato da cruz." },
+  sl22b: { ref: "Salmo 22:16-18", short: "Salmo 22:16", t: "old", title: "Mãos, pés e roupas", prev: "sl22a", next: "sl22c",
+    text: "Pois me rodearam cães; o ajuntamento de malfeitores me cercou; [traspassaram-me as mãos e os pés|jo20]. Poderia contar todos os meus ossos; eles veem e me contemplam. [Repartem entre si as minhas vestes, e lançam sortes sobre a minha túnica|jo19a].",
+    simple: "O salmo fala de mãos e pés furados e de roupas sorteadas. Os Evangelhos contam que foi isso que aconteceu com Jesus. Lançar sortes é como tirar a sorte no dado." },
+  sl22c: { ref: "Salmo 22:22, 27, 31", short: "Salmo 22:31", t: "old", title: "O final é de vitória", prev: "sl22b",
+    text: "[Então declararei o teu nome aos meus irmãos|hb2]; louvar-te-ei no meio da congregação. … Todos os limites da terra se lembrarão, e se converterão ao Senhor; e todas as famílias das nações adorarão perante a tua face. … Chegarão e anunciarão a sua justiça ao povo que nascer, [porquanto ele o fez|jo19c].",
+    simple: "O salmo começa com um grito de dor e termina em festa: o mundo inteiro vai conhecer a Deus. Por isso, quando Jesus gritou a primeira frase, também apontava para este final." },
+  jo19a: { ref: "João 19:23-24", short: "João 19:24", t: "new", title: "Os soldados e a túnica",
+    text: "Tendo, pois, os soldados crucificado a Jesus, tomaram as suas vestes, e fizeram quatro partes, para cada soldado uma parte; e também a túnica. A túnica, porém, tecida toda de alto a baixo, não tinha costura. Disseram, pois, uns aos outros: Não a rasguemos, mas lancemos sortes sobre ela, para ver de quem será. Para que se cumprisse a Escritura que diz: [Repartiram entre si as minhas vestes, e sobre a minha túnica lançaram sortes|sl22b].",
+    simple: "Os soldados não quiseram rasgar a túnica de Jesus, que era feita de uma peça só, e resolveram sorteá-la. Sem saber, fizeram o que o Salmo 22 tinha descrito." },
+  jo19b: { ref: "João 19:28-29", short: "João 19:28", t: "new", title: "Tenho sede",
+    text: "Depois, sabendo Jesus que já todas as coisas estavam terminadas, para que a Escritura se cumprisse, disse: [Tenho sede|sl69]. Estava, pois, ali um vaso cheio de vinagre. E encheram de vinagre uma esponja, e, pondo-a [num hissopo|ex12], lha chegaram à boca.",
+    simple: "Até um detalhe pequeno, como a sede e o vinagre, já estava num salmo. E o hissopo, um raminho de planta, é o mesmo usado na primeira Páscoa, no Egito." },
+  jo19c: { ref: "João 19:30", short: "João 19:30", t: "new", title: "Está consumado",
+    text: "E, quando Jesus tomou o vinagre, disse: [Está consumado|sl22c]. E, inclinando a cabeça, [entregou o espírito|lc23].",
+    simple: "“Está consumado” quer dizer “está terminado, está completo”. A última frase do Salmo 22 diz “ele o fez”: a obra foi feita até o fim." },
+  jo19d: { ref: "João 19:33-37", short: "João 19:36", t: "new", title: "Nenhum osso quebrado",
+    text: "Mas, vindo a Jesus, e vendo-o já morto, não lhe quebraram as pernas. Contudo um dos soldados lhe furou o lado com uma lança, e logo saiu sangue e água. … Porque isto aconteceu para que se cumprisse a Escritura: [Nenhum dos seus ossos será quebrado|ex12]. E outra vez diz a Escritura: [Verão aquele que traspassaram|zc12].",
+    simple: "João liga a cruz a dois textos antigos: o cordeiro da Páscoa, que não podia ter nenhum osso quebrado, e a profecia de Zacarias sobre alguém ferido por uma lança." },
+  lc23: { ref: "Lucas 23:44-46", short: "Lucas 23:46", t: "new", title: "Nas mãos do Pai",
+    text: "E era já quase a hora sexta, e houve trevas em toda a terra até à hora nona, escurecendo-se o sol; e [rasgou-se ao meio o véu do templo|hb10]. E, clamando Jesus com grande voz, disse: [Pai, nas tuas mãos entrego o meu espírito|sl31]. E, havendo dito isto, expirou.",
+    simple: "Em Lucas, as últimas palavras de Jesus também vêm de um salmo, o 31: uma oração de quem confia em Deus. E a cortina do templo, que separava o povo do lugar mais santo, rasgou-se de cima a baixo." },
+  sl31: { ref: "Salmo 31:5", short: "Salmo 31:5", t: "old", title: "Uma oração de confiança",
+    text: "[Nas tuas mãos encomendo o meu espírito|lc23]; tu me remiste, Senhor Deus da verdade.",
+    simple: "Esta frase faz parte de uma oração judaica antiga, rezada antes de dormir. Jesus a usou no momento de morrer e acrescentou uma palavra: “Pai”." },
+  sl69: { ref: "Salmo 69:20-21", short: "Salmo 69:21", t: "old", title: "Vinagre para a sede",
+    text: "Afrontas me quebrantaram o coração, e estou fraquíssimo; esperei por alguém que tivesse compaixão, mas não houve nenhum; e por consoladores, mas não os achei. Deram-me fel por mantimento, e [na minha sede me deram a beber vinagre|jo19b].",
+    simple: "Outro salmo de sofrimento. Quem tem sede espera água, mas recebe vinagre. Na cruz, Jesus disse “tenho sede” e recebeu vinagre." },
+  ex12: { ref: "Êxodo 12:3, 5, 13, 22, 46", short: "Êxodo 12", t: "old", title: "O cordeiro da Páscoa",
+    text: "Aos dez deste mês tome cada um para si [um cordeiro|jo1] … O cordeiro, ou cabrito, vosso, será sem mácula … Então tomai [um molho de hissopo|jo19b], e molhai-o no sangue … E aquele sangue vos será por sinal nas casas em que estiverdes; vendo eu sangue, passarei por cima de vós … [nem dele quebrareis osso|jo19d].",
+    simple: "Esta é a primeira Páscoa, no Egito. Cada família marcou a porta de casa com o sangue de um cordeiro e foi protegida. Os cristãos veem Jesus como esse cordeiro." },
+  jo1: { ref: "João 1:29", short: "João 1:29", t: "new", title: "Eis o Cordeiro de Deus",
+    text: "No dia seguinte João viu a Jesus, que vinha para ele, e disse: [Eis o Cordeiro de Deus|gn22], [que tira o pecado do mundo|is53].",
+    simple: "João Batista apresentou Jesus como um cordeiro. Para quem conhecia as Escrituras, isso lembrava o cordeiro de Abraão, o cordeiro da Páscoa e o cordeiro de Isaías." },
+  gn22: { ref: "Gênesis 22:7-8", short: "Gênesis 22:8", t: "old", title: "Deus proverá o cordeiro",
+    text: "Então falou Isaque a Abraão seu pai, e disse: Meu pai! E ele disse: Eis-me aqui, meu filho! E ele disse: Eis aqui o fogo e a lenha, mas onde está o cordeiro para o holocausto? E disse Abraão: Meu filho, [Deus proverá para si o cordeiro|jo1] para o holocausto; assim caminharam ambos juntos.",
+    simple: "Isaque, ainda menino, perguntou ao pai onde estava o cordeiro. Abraão respondeu que Deus daria um. Muitos séculos depois, João apontou para Jesus e disse: “Eis o Cordeiro”." },
+  is53: { ref: "Isaías 53:5, 7", short: "Isaías 53", t: "old", title: "O servo ferido",
+    text: "Mas ele foi ferido por causa das nossas transgressões, e moído por causa das nossas iniquidades; o castigo que nos traz a paz estava sobre ele, e [pelas suas pisaduras fomos sarados|1pe2]. … Ele foi oprimido e afligido, mas não abriu a sua boca; [como um cordeiro foi levado ao matadouro|at8], e como a ovelha muda perante os seus tosquiadores, assim ele não abriu a sua boca.",
+    simple: "O profeta Isaías escreveu, uns 700 anos antes de Jesus, sobre um servo que sofre no lugar dos outros. Pisaduras são machucados: ele é ferido para que nós sejamos curados." },
+  "1pe2": { ref: "1 Pedro 2:24", short: "1 Pedro 2:24", t: "new", title: "Curados pelas feridas",
+    text: "Levando ele mesmo em seu corpo os nossos pecados sobre o madeiro, para que, mortos para os pecados, pudéssemos viver para a justiça; e [pelas suas feridas fostes sarados|is53].",
+    simple: "Pedro, amigo de Jesus, repete Isaías quase palavra por palavra. Madeiro é a cruz." },
+  at8: { ref: "Atos 8:32-35", short: "Atos 8:32", t: "new", title: "Um viajante lendo Isaías",
+    text: "E o lugar da Escritura que lia era este: [Foi levado como a ovelha para o matadouro|is53]; e, como está mudo o cordeiro diante do que o tosquia, assim não abriu a sua boca. … Então Filipe, abrindo a sua boca, e começando nesta Escritura, [lhe anunciou a Jesus|jo1].",
+    simple: "Um homem da Etiópia lia Isaías numa carruagem e não entendia de quem o texto falava. Filipe subiu, sentou ao lado dele e explicou que era sobre Jesus." },
+  zc12: { ref: "Zacarias 12:10", short: "Zacarias 12:10", t: "old", title: "Olharão para o traspassado",
+    text: "E sobre a casa de Davi, e sobre os habitantes de Jerusalém, derramarei o Espírito de graça e de súplicas; e [olharão para mim, a quem traspassaram|jo19d], e o prantearão sobre ele, como quem pranteia pelo filho unigênito.",
+    simple: "Zacarias falou de alguém ferido por uma lança, por quem o povo choraria como se chora por um filho único. João lembrou deste texto quando o soldado furou o lado de Jesus." },
+  jo20: { ref: "João 20:25, 27", short: "João 20:27", t: "new", title: "As mãos que Tomé viu",
+    text: "Ele, porém, lhes disse: Se eu não vir [o sinal dos cravos em suas mãos|sl22b], e não puser o meu dedo no lugar dos cravos, … de maneira nenhuma o crerei. … Depois disse a Tomé: Põe aqui o teu dedo, e vê as minhas mãos; e chega a tua mão, e [põe-na no meu lado|jo19d]; e não sejas incrédulo, mas crente.",
+    simple: "Depois de ressuscitar, Jesus mostrou a Tomé as marcas nas mãos e no lado. São as mesmas mãos de que falava o Salmo 22." },
+  hb2: { ref: "Hebreus 2:11-12", short: "Hebreus 2:12", t: "new", title: "Ele nos chama de irmãos",
+    text: "Porque, assim o que santifica, como os que são santificados, são todos de um; por cuja causa não se envergonha de lhes chamar irmãos, dizendo: [Anunciarei o teu nome a meus irmãos|sl22c], cantar-te-ei louvores no meio da congregação.",
+    simple: "A carta aos Hebreus coloca a parte feliz do Salmo 22 na boca de Jesus ressuscitado: ele chama as pessoas de irmãos." },
+  hb10: { ref: "Hebreus 10:19-20", short: "Hebreus 10:20", t: "new", title: "O caminho aberto",
+    text: "Tendo, pois, irmãos, ousadia para entrar no santuário, pelo sangue de Jesus, pelo novo e vivo caminho que ele nos consagrou, [pelo véu, isto é, pela sua carne|lc23].",
+    simple: "No templo, uma cortina grossa fechava o lugar mais santo. Quando Jesus morreu, ela rasgou. Hebreus explica o sentido: agora o caminho até Deus está aberto." },
+  am8: { ref: "Amós 8:9", short: "Amós 8:9", t: "old", title: "O sol ao meio-dia",
+    text: "E sucederá que naquele dia, diz o Senhor Deus, [farei que o sol se ponha ao meio-dia|mt27], e a terra se entenebreça em dia claro.",
+    simple: "O profeta Amós falou de um dia em que escureceria ao meio-dia. Os Evangelhos contam que, na crucificação, o céu ficou escuro do meio-dia às três da tarde." },
+  jo3: { ref: "João 3:14-15", short: "João 3:14", t: "new", title: "Levantado como a serpente",
+    text: "E, como [Moisés levantou a serpente no deserto|nm21], assim importa que o Filho do homem [seja levantado|mt27]; para que todo aquele que nele crê não pereça, mas tenha a vida eterna.",
+    simple: "Jesus contou a Nicodemos que seria “levantado”, como a serpente de bronze no deserto. Ele estava falando da cruz." },
+  nm21: { ref: "Números 21:8-9", short: "Números 21:9", t: "old", title: "A serpente de bronze",
+    text: "E disse o Senhor a Moisés: Faze-te uma serpente ardente, e põe-na sobre uma haste; e será que viverá todo o que, tendo sido picado, olhar para ela. E Moisés fez uma serpente de metal, e pô-la sobre uma haste; e era que, picando alguma serpente a alguém, [quando esse olhava para a serpente de metal, ficava vivo|jo3].",
+    simple: "No deserto, cobras picavam o povo. Quem olhasse para a serpente de metal no alto de uma haste ficava curado. Bastava olhar." },
+  lc24: { ref: "Lucas 24:25-27", short: "Lucas 24:27", t: "new", title: "A conversa na estrada",
+    text: "E ele lhes disse: Ó néscios, e tardos de coração para crer tudo o que os profetas disseram! Porventura não convinha que o Cristo padecesse estas coisas e entrasse na sua glória? E, [começando por Moisés|ex12], e [por todos os profetas|is53], explicava-lhes o que dele se achava em todas as Escrituras.",
+    simple: "Depois de ressuscitar, Jesus caminhou com dois amigos até a vila de Emaús e mostrou que o Antigo Testamento inteiro falava dele. Esta página segue a mesma ideia." }
+};
+// Ligações sem frase marcada: mesmo momento da história ou mesmo tema.
+const REL = [["mt27","lc23"],["mt27","jo19c"],["jo19b","jo19c"],["jo1","ex12"],["lc24","sl22a"],["lc24","jo20"]];
+const ORDER_OLD = ["gn22","ex12","nm21","sl22a","sl22b","sl22c","sl31","sl69","is53","am8","zc12"];
+const ORDER_NEW = ["mt27","mt27b","lc23","jo1","jo3","jo19a","jo19b","jo19c","jo19d","jo20","lc24","at8","hb2","hb10","1pe2"];
+const START = "mt27";
+const LINK_RE = /\[([^\]|]+)\|([a-z0-9]+)\]/g;
+const NS = "http://www.w3.org/2000/svg";
+
+const links = {};
+for (const id in P) links[id] = [...P[id].text.matchAll(LINK_RE)].map(m => ({ phrase: m[1], to: m[2] }));
+
+const adj = {};
+for (const id in P) adj[id] = new Set();
+function addEdge(a, b) { if (P[a] && P[b] && a !== b) { adj[a].add(b); adj[b].add(a); } }
+for (const id in P) {
+  links[id].forEach(l => addEdge(id, l.to));
+  if (P[id].next) addEdge(id, P[id].next);
+}
+REL.forEach(([a, b]) => addEdge(a, b));
+const allEdges = [];
+for (const a in adj) adj[a].forEach(b => { if (a < b) allEdges.push([a, b]); });
+
+function phraseBetween(a, b) {
+  const here = links[a].find(l => l.to === b);
+  if (here) return here.phrase;
+  const there = links[b].find(l => l.to === a);
+  return there ? there.phrase : null;
+}
+const plain = s => s.replace(LINK_RE, "$1");
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const testamento = t => t === "old" ? "Antigo Testamento · antes de Jesus" : "Novo Testamento · depois de Jesus";
+
+/* Estado do leitor (só neste navegador) */
+function load(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+const visited = new Set(load("ecos-visitados", []));
+let scale = load("ecos-letra", 1);
+const SCALES = [0.9, 1, 1.15, 1.3, 1.5];
+
+const fromHash = location.hash.slice(1);
+let cur = P[fromHash] ? fromHash : START;
+const stack = [];
+const path = [cur];
+visited.add(cur);
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canSpeak = "speechSynthesis" in window;
+
+function go(id) {
+  if (!P[id] || id === cur) return;
+  stopSpeech();
+  stack.push(cur);
+  cur = id;
+  path.push(id);
+  visited.add(id);
+  save("ecos-visitados", [...visited]);
+  if (location.hash.slice(1) !== id) location.hash = id;
+  render();
+  document.getElementById("card").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+}
+function back() {
+  if (!stack.length) return;
+  stopSpeech();
+  cur = stack.pop();
+  path.push(cur);
+  if (location.hash.slice(1) !== cur) location.hash = cur;
+  render();
+  document.getElementById("card").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+}
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (P[id] && id !== cur) go(id); });
+
+/* Leitura em voz alta */
+let speaking = false;
+function stopSpeech() { if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} } speaking = false; const b = document.getElementById("ouvir"); if (b) b.textContent = "▶ Ouvir o texto"; }
+function speak() {
+  if (!canSpeak) return;
+  if (speaking) { stopSpeech(); return; }
+  try {
+    const n = P[cur];
+    const u = new SpeechSynthesisUtterance(n.ref.replace(/:/g, ", versículo ") + ". " + plain(n.text).replace(/…/g, ". ") + ". Em palavras simples: " + n.simple);
+    u.lang = "pt-BR"; u.rate = 0.9;
+    u.onend = stopSpeech; u.onerror = stopSpeech;
+    speechSynthesis.speak(u);
+    speaking = true;
+    document.getElementById("ouvir").textContent = "■ Parar a leitura";
+  } catch (e) { stopSpeech(); }
+}
+
+function renderCard() {
+  const n = P[cur];
+  const html = esc(n.text).replace(LINK_RE, (m, phrase, to) =>
+    `<button type="button" class="elo" data-go="${to}" aria-label="${phrase}. Ir para ${P[to].ref}">${phrase}<span class="seta" aria-hidden="true">→</span></button>`);
+  const psalm = (n.prev || n.next) ? `<div class="psalm-nav">
+      ${n.prev ? `<button class="btn" type="button" data-go="${n.prev}">← Parte anterior do salmo</button>` : ""}
+      ${n.next ? `<button class="btn" type="button" data-go="${n.next}">Continuar lendo o salmo →</button>` : ""}
+    </div>` : "";
+  document.getElementById("card").innerHTML = `
+    <span class="tag ${n.t}">${testamento(n.t)}</span>
+    <h2 class="ref">${n.ref}</h2>
+    <p class="ptitle">${n.title}</p>
+    <p class="scripture">${html}</p>
+    ${canSpeak ? `<div class="actions"><button class="btn" type="button" id="ouvir">▶ Ouvir o texto</button></div>` : ""}
+    <div class="simple"><h3>Em palavras simples</h3><p>${n.simple}</p></div>
+    ${psalm}`;
+  const o = document.getElementById("ouvir");
+  if (o) o.addEventListener("click", speak);
+}
+
+function renderTrail() {
+  const el = document.getElementById("trail");
+  const last = path.slice(-6);
+  const items = last.map((id, i) => i === last.length - 1
+    ? `<span class="here" aria-current="page">${P[id].short}</span>`
+    : `<button type="button" data-go="${id}">${P[id].short}</button><span aria-hidden="true">›</span>`);
+  el.innerHTML = `<span>Seu caminho:</span>${path.length > 6 ? "<span>…</span>" : ""}${items.join("")}`;
+}
+
+function neighborsOf(id) {
+  const order = [...ORDER_OLD, ...ORDER_NEW];
+  return [...adj[id]].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+
+function renderConns() {
+  const ul = document.getElementById("conns");
+  ul.innerHTML = neighborsOf(cur).map(id => {
+    const ph = phraseBetween(cur, id);
+    return `<li><button type="button" class="conn" data-go="${id}">
+      <span class="dot ${P[id].t}" aria-hidden="true"></span>
+      <span class="cref">${P[id].ref} <small>· ${P[id].title}</small>${visited.has(id) ? ` <span class="seen">✓ já lido</span>` : ""}</span>
+      <span class="quote">${ph ? "“" + ph + "”" : "Mesmo momento da história"}</span>
+      <span class="go" aria-hidden="true">Ir →</span>
+    </button></li>`;
+  }).join("");
+}
+
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function pill(svg, id, cx, cy, opts = {}) {
+  const label = (opts.check ? "✓ " : "") + P[id].short;
+  const fs = opts.center ? 15 : 13;
+  const w = Math.max(70, label.length * fs * 0.56 + 26), h = opts.center ? 42 : 34;
+  const g = svgEl("g", { class: `node ${P[id].t}${opts.center ? " center" : ""}${opts.faded ? " faded" : ""}`, tabindex: "0", role: "link", "aria-label": `${P[id].ref}, ${P[id].title}` }, svg);
+  svgEl("rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: h / 2 }, g);
+  const t = svgEl("text", { x: cx, y: cy + fs * 0.36, "text-anchor": "middle" }, g);
+  t.textContent = label;
+  if (!opts.center) {
+    g.addEventListener("click", () => go(id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(id); } });
+  }
+  return g;
+}
+
+function renderEgo() {
+  const box = document.getElementById("ego");
+  const nb = neighborsOf(cur);
+  const W = 440, H = 300, cx = W / 2, cy = H / 2, rx = 145, ry = 108;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Grafo: ${P[cur].ref} ligado a ${nb.length} textos` });
+  const pos = nb.map((id, i) => {
+    const a = -Math.PI / 2 + (i / nb.length) * Math.PI * 2;
+    return [id, cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+  });
+  pos.forEach(([, x, y]) => svgEl("line", { x1: cx, y1: cy, x2: x, y2: y, class: "edge on" }, svg));
+  pos.forEach(([id, x, y]) => pill(svg, id, x, y, { check: visited.has(id) }));
+  pill(svg, cur, cx, cy, { center: true });
+  box.replaceChildren(svg);
+}
+
+function renderFull() {
+  const box = document.getElementById("full");
+  const W = 440, rowH = 44, top = 44;
+  const H = top + ORDER_NEW.length * rowH + 10;
+  const xOld = 92, xNew = 348, half = 82;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Mapa com todos os textos e suas ligações" });
+  svgEl("text", { x: xOld, y: 22, "text-anchor": "middle", class: "colhead" }, svg).textContent = "ANTES DE JESUS";
+  svgEl("text", { x: xNew, y: 22, "text-anchor": "middle", class: "colhead" }, svg).textContent = "DEPOIS DE JESUS";
+  const span = ORDER_NEW.length * rowH;
+  const at = {};
+  ORDER_OLD.forEach((id, i) => at[id] = [xOld, top + (i + 0.5) * span / ORDER_OLD.length]);
+  ORDER_NEW.forEach((id, i) => at[id] = [xNew, top + (i + 0.5) * rowH]);
+  const edgeLayer = svgEl("g", {}, svg);
+  allEdges.forEach(([a, b]) => {
+    const [ax, ay] = at[a], [bx, by] = at[b];
+    const on = a === cur || b === cur;
+    let d;
+    if (ax !== bx) {
+      const [l, r] = ax < bx ? [[ax, ay], [bx, by]] : [[bx, by], [ax, ay]];
+      const x1 = l[0] + half, x2 = r[0] - half, mid = (x1 + x2) / 2;
+      d = `M${x1},${l[1]} C${mid},${l[1]} ${mid},${r[1]} ${x2},${r[1]}`;
+    } else {
+      const side = ax === xOld ? 1 : -1;
+      const x = ax + side * half;
+      const bulge = x + side * Math.min(70, 18 + Math.abs(ay - by) * 0.25);
+      d = `M${x},${ay} C${bulge},${ay} ${bulge},${by} ${x},${by}`;
+    }
+    svgEl("path", { d, class: `edge${on ? " on" : " dim"}` }, edgeLayer);
+  });
+  for (const id in at) {
+    const [x, y] = at[id];
+    pill(svg, id, x, y, { center: id === cur, check: id !== cur && visited.has(id), faded: id !== cur && !adj[cur].has(id) && !visited.has(id) });
+  }
+  box.replaceChildren(svg);
+  document.getElementById("progress").textContent = `Você já leu ${visited.size} de ${Object.keys(P).length} textos.`;
+}
+
+function render() {
+  renderCard(); renderTrail(); renderConns(); renderEgo(); renderFull();
+  document.getElementById("voltar").disabled = !stack.length;
+  document.getElementById("inicio").disabled = cur === START;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-go]");
+  if (t) { e.preventDefault(); go(t.dataset.go); }
+});
+document.getElementById("voltar").addEventListener("click", back);
+document.getElementById("inicio").addEventListener("click", () => go(START));
+document.getElementById("irMapa").addEventListener("click", () => document.getElementById("mapa").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));
+function applyScale() {
+  document.documentElement.style.setProperty("--scale", scale);
+  document.getElementById("menor").disabled = scale <= SCALES[0];
+  document.getElementById("maior").disabled = scale >= SCALES[SCALES.length - 1];
+  save("ecos-letra", scale);
+}
+function step(dir) { const i = SCALES.indexOf(scale); scale = SCALES[Math.min(SCALES.length - 1, Math.max(0, (i < 0 ? 1 : i) + dir))]; applyScale(); }
+document.getElementById("menor").addEventListener("click", () => step(-1));
+document.getElementById("maior").addEventListener("click", () => step(1));
+
+if (!SCALES.includes(scale)) scale = 1;
+applyScale();
+save("ecos-visitados", [...visited]);
+render();
+</script>
+</body>
+</html>
