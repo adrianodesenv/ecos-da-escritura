@@ -299,14 +299,37 @@ const P = {
   nm21: { ref: "Números 21:8-9", short: "Números 21:9", t: "old", title: "A serpente de bronze",
     text: "E disse o Senhor a Moisés: Faze-te uma serpente ardente, e põe-na sobre uma haste; e será que viverá todo o que, tendo sido picado, olhar para ela. E Moisés fez uma serpente de metal, e pô-la sobre uma haste; e era que, picando alguma serpente a alguém, [quando esse olhava para a serpente de metal, ficava vivo|jo3].",
     simple: "No deserto, cobras picavam o povo. Quem olhasse para a serpente de metal no alto de uma haste ficava curado. Bastava olhar." },
+  jn1: { ref: "Jonas 1:17; 2:1-2, 10", short: "Jonas 1:17", t: "old", title: "Três dias dentro do peixe",
+    text: "Preparou, pois, o Senhor um grande peixe, para que tragasse a Jonas; e [esteve Jonas três dias e três noites nas entranhas do peixe|mt12]. E orou Jonas ao Senhor, seu Deus, das entranhas do peixe. E disse: Na minha angústia clamei ao Senhor, e ele me respondeu; do ventre do inferno gritei, e tu ouviste a minha voz. … Falou, pois, o Senhor ao peixe, e o peixe vomitou a Jonas na terra seca.",
+    simple: "Jonas fugiu de Deus num navio, foi jogado ao mar e engolido por um grande peixe. Lá dentro ele orou. Depois de três dias, o peixe o devolveu à praia, vivo. Jesus usou essa história para falar da própria ressurreição." },
+  mt12: { ref: "Mateus 12:39-40", short: "Mateus 12:40", t: "new", title: "O sinal de Jonas",
+    text: "Mas ele lhes respondeu, e disse: Uma geração má e adúltera pede um sinal, porém, não se lhe dará outro sinal senão [o sinal do profeta Jonas|jn1]; pois, como Jonas esteve três dias e três noites no ventre da baleia, assim estará o Filho do homem [três dias e três noites no seio da terra|jo20].",
+    simple: "Pediram a Jesus uma prova de quem ele era. Ele respondeu que a prova seria a de Jonas: assim como Jonas passou três dias dentro do peixe e saiu vivo, Jesus passaria três dias no túmulo e ressuscitaria." },
+  is7: { ref: "Isaías 7:14", short: "Isaías 7:14", t: "old", title: "O sinal do Emanuel",
+    text: "Portanto o mesmo Senhor vos dará um sinal: Eis que [a virgem conceberá, e dará à luz um filho|mt1], e chamará o seu nome Emanuel.",
+    simple: "Uns 700 anos antes de Jesus, o profeta Isaías anunciou ao rei um sinal: uma virgem teria um filho chamado Emanuel. Emanuel quer dizer “Deus conosco”." },
+  mt1: { ref: "Mateus 1:21-23", short: "Mateus 1:23", t: "new", title: "Deus conosco",
+    text: "E dará à luz um filho, e chamarás o seu nome Jesus; porque [ele salvará o seu povo dos seus pecados|jo1]. Tudo isto aconteceu para que se cumprisse o que foi dito da parte do Senhor, pelo profeta, que diz: [Eis que a virgem conceberá, e dará à luz um filho, e chamá-lo-ão pelo nome de Emanuel|is7], que traduzido é: Deus conosco.",
+    simple: "Um anjo explicou a José que o bebê de Maria se chamaria Jesus, nome que quer dizer “Deus salva”. Mateus lembra a profecia de Isaías: aquele bebê é o Emanuel, Deus conosco. A história que termina na cruz começa aqui." },
   lc24: { ref: "Lucas 24:25-27", short: "Lucas 24:27", t: "new", title: "A conversa na estrada",
     text: "E ele lhes disse: Ó néscios, e tardos de coração para crer tudo o que os profetas disseram! Porventura não convinha que o Cristo padecesse estas coisas e entrasse na sua glória? E, [começando por Moisés|ex12], e [por todos os profetas|is53], explicava-lhes o que dele se achava em todas as Escrituras.",
     simple: "Depois de ressuscitar, Jesus caminhou com dois amigos até a vila de Emaús e mostrou que o Antigo Testamento inteiro falava dele. Esta página segue a mesma ideia." }
 };
 // Ligações sem frase marcada: mesmo momento da história ou mesmo tema.
-const REL = [["mt27","lc23"],["mt27","jo19c"],["jo19b","jo19c"],["jo1","ex12"],["lc24","sl22a"],["lc24","jo20"]];
-const ORDER_OLD = ["gn22","ex12","nm21","sl22a","sl22b","sl22c","sl31","sl69","is53","am8","zc12"];
-const ORDER_NEW = ["mt27","mt27b","lc23","jo1","jo3","jo19a","jo19b","jo19c","jo19d","jo20","lc24","at8","hb2","hb10","1pe2"];
+const REL = [
+  ["mt27", "lc23", "Mesmo momento da história"],
+  ["mt27", "jo19c", "Mesmo momento da história"],
+  ["jo19b", "jo19c", "Mesmo momento da história"],
+  ["jo1", "ex12", "Os dois falam de um cordeiro"],
+  ["lc24", "sl22a", "Jesus explicou o que os Salmos diziam dele"],
+  ["lc24", "jo20", "Os dois contam Jesus depois de ressuscitar"],
+  ["jn1", "jo20", "Voltou vivo depois de três dias"],
+  ["mt12", "is7", "Os dois falam de um sinal dado por Deus"]
+];
+const relNote = {};
+REL.forEach(([a, b, note]) => { relNote[a + "|" + b] = note; relNote[b + "|" + a] = note; });
+const ORDER_OLD = ["gn22","ex12","nm21","sl22a","sl22b","sl22c","sl31","sl69","is7","is53","am8","jn1","zc12"];
+const ORDER_NEW = ["mt1","mt12","mt27","mt27b","lc23","jo1","jo3","jo19a","jo19b","jo19c","jo19d","jo20","lc24","at8","hb2","hb10","1pe2"];
 const START = "mt27";
 const LINK_RE = /\[([^\]|]+)\|([a-z0-9]+)\]/g;
 const NS = "http://www.w3.org/2000/svg";
@@ -432,7 +455,7 @@ function renderConns() {
     return `<li><button type="button" class="conn" data-go="${id}">
       <span class="dot ${P[id].t}" aria-hidden="true"></span>
       <span class="cref">${P[id].ref} <small>· ${P[id].title}</small>${visited.has(id) ? ` <span class="seen">✓ já lido</span>` : ""}</span>
-      <span class="quote">${ph ? "“" + ph + "”" : "Mesmo momento da história"}</span>
+      <span class="quote">${ph ? "“" + ph + "”" : (relNote[cur + "|" + id] || "Texto ligado a este")}</span>
       <span class="go" aria-hidden="true">Ir →</span>
     </button></li>`;
   }).join("");
