@@ -92,7 +92,7 @@ h1 { font: 700 2.3rem/1.1 var(--display); margin: 0; text-wrap: balance; }
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: 18px;
   padding: clamp(18px, 4vw, 32px); display: flex; flex-direction: column; gap: 16px;
-  scroll-margin-top: 90px;
+  scroll-margin-top: 140px;
 }
 .tag { align-self: flex-start; font-weight: 700; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
 .tag.old { background: var(--old-soft); color: var(--old); }
@@ -159,6 +159,39 @@ svg text { font-family: var(--ui); }
 footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 14px; }
 footer p { margin: 0; max-width: 65ch; }
 
+/* Como era na época */
+.stack { display: flex; flex-direction: column; gap: 22px; }
+.btn.ctxbtn { background: var(--old-soft); border-color: var(--old); }
+.btn.ctxbtn[aria-pressed="true"] { background: var(--old); color: var(--card); }
+.chip {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer; text-align: left;
+  border: 2px solid var(--old); background: var(--old-soft); color: var(--ink); font: 700 .98rem/1.3 var(--ui);
+}
+.chip.new { border-color: var(--new); background: var(--new-soft); }
+.chip:hover { border-width: 3px; }
+.ctx, .ep-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctx-label, .ep-links > span { font-weight: 700; color: var(--muted); margin-right: 4px; }
+.ep-head { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.ep-list { display: flex; flex-direction: column; gap: 12px; }
+.ep { background: var(--card); border: 2px solid var(--line); border-radius: 16px; scroll-margin-top: 140px; }
+.ep[open] { border-color: var(--old); }
+.ep summary {
+  list-style: none; cursor: pointer; min-height: 60px; padding: 16px 18px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  font: 700 1.2rem/1.3 var(--display);
+}
+.ep summary::-webkit-details-marker { display: none; }
+.ep summary::after {
+  content: "+"; flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--old-soft); color: var(--old); font: 700 1.4rem/1 var(--ui);
+}
+.ep[open] summary::after { content: "−"; }
+.ep-body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ep-body > p { margin: 0; font-size: 1.12rem; max-width: 62ch; }
+.verse { margin: 0; background: var(--paper); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.verse p { margin: 0; font-family: var(--read); font-style: italic; font-size: 1.12rem; line-height: 1.7; }
+.verse cite { font-style: normal; font-weight: 700; color: var(--muted); font-size: .95rem; }
+
 @media (max-width: 480px) {
   h1 { font-size: 1.9rem; }
   .ref { font-size: 1.65rem; }
@@ -178,6 +211,7 @@ footer p { margin: 0; max-width: 65ch; }
     <button class="btn big" id="voltar" type="button">← Voltar</button>
     <button class="btn" id="inicio" type="button">Início</button>
     <button class="btn" id="irMapa" type="button">Mapa<span class="label-long">&nbsp;completo</span></button>
+    <button class="btn ctxbtn" id="epocaBtn" type="button" aria-pressed="false">Como era na época</button>
     <span class="spacer"></span>
     <span class="size" role="group" aria-label="Tamanho da letra">
       <button class="btn" id="menor" type="button" aria-label="Diminuir a letra">A−</button>
@@ -187,7 +221,7 @@ footer p { margin: 0; max-width: 65ch; }
 
   <header>
     <h1>Ecos da Escritura</h1>
-    <p class="lead">Frases da Bíblia que conversam entre si. Toque nas frases <mark>marcadas em amarelo</mark> para ir até o outro texto onde elas aparecem.</p>
+    <p class="lead">Frases da Bíblia que conversam entre si. Toque nas frases <mark>marcadas em amarelo</mark> para ir até o outro texto onde elas aparecem. No botão “Como era na época” você entende os costumes daquele tempo.</p>
     <ol class="steps">
       <li><b>1</b><span>Leia o texto do cartão.</span></li>
       <li><b>2</b><span>Toque numa frase amarela.</span></li>
@@ -195,6 +229,7 @@ footer p { margin: 0; max-width: 65ch; }
     </ol>
   </header>
 
+  <main class="stack" id="vTexto">
   <div class="trail" id="trail" aria-label="Seu caminho"></div>
 
   <article class="card" id="card" aria-live="polite"></article>
@@ -216,9 +251,20 @@ footer p { margin: 0; max-width: 65ch; }
       <span>✓ = você já leu</span>
     </div>
   </section>
+  </main>
+
+  <section class="stack" id="vEpoca" hidden aria-labelledby="h-epoca">
+    <div class="ep-head">
+      <span class="tag old">Para entender a Bíblia</span>
+      <h2 class="ref" id="h-epoca">Como era na época</h2>
+      <p class="lead">Costumes e ideias do tempo de Jesus que não são óbvios para nós hoje. Toque numa pergunta para abrir a resposta.</p>
+      <button class="btn" type="button" data-view="texto">← Voltar aos textos</button>
+    </div>
+    <div class="ep-list" id="epList"></div>
+  </section>
 
   <footer>
-    <p>Textos baseados na tradução de João Ferreira de Almeida, com trechos encurtados (indicados por …). As explicações “em palavras simples” são um apoio à leitura, não substituem a Bíblia completa.</p>
+    <p>Textos baseados na tradução de João Ferreira de Almeida, com trechos encurtados (indicados por …). As explicações “em palavras simples” e “Como era na época” resumem o que estudiosos contam sobre aquele tempo. São um apoio à leitura e não substituem a Bíblia completa.</p>
   </footer>
 </div>
 
@@ -344,6 +390,27 @@ const P = {
   jb19: { ref: "Jó 19:25-26", short: "Jó 19:25", t: "old", title: "Eu sei que o meu Redentor vive",
     text: "Porque eu sei que [o meu Redentor vive|jo20], e que por fim se levantará sobre a terra. E depois de consumida a minha pele, [ainda em minha carne verei a Deus|1co15b].",
     simple: "Jó perdeu tudo: os filhos, os bens e a saúde. Mesmo assim, disse ter certeza de que o seu Redentor está vivo e de que um dia veria a Deus com os próprios olhos." },
+  mt21: { ref: "Mateus 21:5, 8-9", short: "Mateus 21:9", t: "new", title: "A entrada em Jerusalém",
+    text: "Dizei à filha de Sião: [Eis que o teu Rei aí te vem, manso, e assentado sobre uma jumenta|zc9], e sobre um jumentinho, filho de animal de carga. E muitíssima gente estendia as suas vestes pelo caminho, e outros cortavam ramos de árvores, e os espalhavam pelo caminho. E as multidões, tanto as que iam adiante, como as que o seguiam, clamavam, dizendo: Hosana ao Filho de Davi; [bendito o que vem em nome do Senhor|sl118]. Hosana nas alturas!",
+    simple: "Poucos dias antes da cruz, Jesus entrou em Jerusalém montado num jumentinho. O povo o recebeu como rei, forrando o chão com roupas e ramos e gritando Hosana." },
+  zc9: { ref: "Zacarias 9:9", short: "Zacarias 9:9", t: "old", title: "Um rei montado num jumento",
+    text: "Alegra-te muito, ó filha de Sião; exulta, ó filha de Jerusalém; [eis que o teu rei virá a ti, justo e Salvador, pobre, e montado sobre um jumento|mt21], e sobre um jumentinho, filho de jumenta.",
+    simple: "Uns 500 anos antes de Jesus, Zacarias anunciou um rei diferente: humilde, montado num jumento, que é animal de trabalho e de paz, e não num cavalo de guerra." },
+  sl118: { ref: "Salmo 118:25-26", short: "Salmo 118:25", t: "old", title: "Salva-nos, Senhor",
+    text: "[Salva-nos, agora, te pedimos, ó Senhor|mt21]; ó Senhor, te pedimos, prospera-nos. [Bendito aquele que vem em nome do Senhor|mt21]; nós vos bendizemos desde a casa do Senhor.",
+    simple: "Este salmo era cantado pelos peregrinos que subiam a Jerusalém nas festas. Em hebraico, “salva-nos agora” se diz hoshía na, e foi daí que veio a palavra Hosana." },
+  jo11: { ref: "João 11:17, 25, 39, 43-44", short: "João 11:25", t: "new", title: "Lázaro, sai para fora",
+    text: "Chegando, pois, Jesus, achou que já havia quatro dias que estava na sepultura. … Disse-lhe Jesus: [Eu sou a ressurreição e a vida|jo20]; quem crê em mim, ainda que esteja morto, viverá. … Marta, irmã do defunto, disse-lhe: Senhor, já cheira mal, porque é já de quatro dias. … E, tendo dito isto, clamou com grande voz: Lázaro, sai para fora. E o defunto saiu, tendo as mãos e os pés ligados com faixas.",
+    simple: "Jesus chegou quando Lázaro já estava morto e sepultado havia quatro dias. Para todos ali, não havia mais esperança. Jesus o chamou pelo nome, e ele saiu do túmulo." },
+  jo13: { ref: "João 13:4-5, 14", short: "João 13:5", t: "new", title: "O mestre lava os pés",
+    text: "Levantou-se da ceia, tirou as vestes, e, tomando uma toalha, cingiu-se. Depois deitou água numa bacia, e começou a lavar os pés aos discípulos, e a enxugar-lhos com a toalha com que estava cingido. … Ora, se eu, Senhor e Mestre, vos lavei os pés, vós deveis também lavar os pés uns aos outros.",
+    simple: "Na última ceia, Jesus se levantou da mesa e fez o trabalho de um servo: lavou os pés sujos dos amigos. Depois pediu que eles fizessem o mesmo uns pelos outros." },
+  dt21: { ref: "Deuteronômio 21:22-23", short: "Deuteronômio 21:23", t: "old", title: "O pendurado no madeiro",
+    text: "Quando também em alguém houver pecado, digno do juízo de morte, e for morto, e o pendurares num madeiro, o seu cadáver não permanecerá no madeiro, mas certamente o enterrarás no mesmo dia; porquanto [o pendurado é maldito de Deus|gl3].",
+    simple: "Na Lei de Moisés, quem era pendurado num madeiro depois de morto era visto como amaldiçoado. Por isso, para um judeu daquela época, um Messias crucificado parecia impossível." },
+  gl3: { ref: "Gálatas 3:13", short: "Gálatas 3:13", t: "new", title: "Ele levou a maldição",
+    text: "Cristo nos resgatou da maldição da lei, fazendo-se maldição por nós; porque está escrito: [Maldito todo aquele que for pendurado no madeiro|dt21].",
+    simple: "Paulo explica que Jesus aceitou carregar a maldição da cruz para que nós ficássemos livres dela." },
   lc24: { ref: "Lucas 24:25-27", short: "Lucas 24:27", t: "new", title: "A conversa na estrada",
     text: "E ele lhes disse: Ó néscios, e tardos de coração para crer tudo o que os profetas disseram! Porventura não convinha que o Cristo padecesse estas coisas e entrasse na sua glória? E, [começando por Moisés|ex12], e [por todos os profetas|is53], explicava-lhes o que dele se achava em todas as Escrituras.",
     simple: "Depois de ressuscitar, Jesus caminhou com dois amigos até a vila de Emaús e mostrou que o Antigo Testamento inteiro falava dele. Esta página segue a mesma ideia." }
@@ -362,12 +429,94 @@ const REL = [
   ["mt28", "jo20", "Os dois contam Jesus ressuscitado"],
   ["jo2", "mt12", "Os dois falam de três dias"],
   ["at2", "1co15a", "Os apóstolos anunciam a ressurreição"],
-  ["jn1", "os6", "Os dois falam do terceiro dia"]
+  ["jn1", "os6", "Os dois falam do terceiro dia"],
+  ["jo11", "mt28", "Dois túmulos abertos"],
+  ["jo13", "is53", "Jesus agindo como servo"],
+  ["jo13", "mt21", "O rei que serve"],
+  ["mt21", "mt27", "A mesma semana: da festa à cruz"],
+  ["dt21", "jo19d", "A Lei mandava tirar o corpo do madeiro no mesmo dia"],
+  ["gl3", "mt27", "Os dois falam da cruz"]
 ];
 const relNote = {};
 REL.forEach(([a, b, note]) => { relNote[a + "|" + b] = note; relNote[b + "|" + a] = note; });
-const ORDER_OLD = ["gn22","ex12","lv23","nm21","jb19","sl16","sl22a","sl22b","sl22c","sl31","sl69","is7","is25","is53","os6","os13","am8","jn1","zc12"];
-const ORDER_NEW = ["mt1","mt12","mt27","mt27b","mt28","lc23","lc24","jo1","jo2","jo3","jo19a","jo19b","jo19c","jo19d","jo20","at2","at8","1co15a","1co15b","hb2","hb10","1pe2"];
+const ORDER_OLD = ["gn22","ex12","lv23","nm21","dt21","jb19","sl16","sl22a","sl22b","sl22c","sl31","sl69","sl118","is7","is25","is53","os6","os13","am8","jn1","zc9","zc12"];
+const ORDER_NEW = ["mt1","mt12","mt21","mt27","mt27b","mt28","lc23","lc24","jo1","jo2","jo3","jo11","jo13","jo19a","jo19b","jo19c","jo19d","jo20","at2","at8","1co15a","1co15b","gl3","hb2","hb10","1pe2"];
+
+/* Como era na época: costumes que explicam os textos. "go" liga cada explicação aos textos do grafo. */
+const EP = [
+  { key: "rei", q: "Que rei os judeus esperavam?", go: ["mt21", "zc9", "is53", "mt27"],
+    body: [
+      "No tempo de Jesus, Israel vivia dominado pelo Império Romano. O povo pagava impostos a Roma e via soldados estrangeiros nas ruas. Os profetas tinham prometido o Messias, um rei da família de Davi, e muita gente imaginava um rei guerreiro, que expulsaria os romanos e devolveria o reino a Israel.",
+      "Até os discípulos pensavam assim. Mesmo depois da ressurreição, ainda perguntaram: “Senhor, restaurarás tu neste tempo o reino a Israel?” (Atos 1:6).",
+      "Jesus era o rei prometido, mas de um jeito que ninguém esperava. Em vez de matar os inimigos, ele morreu por eles. A coroa dele foi de espinhos, e o trono foi uma cruz. Até a placa que os romanos pregaram na cruz o chamava de rei."
+    ],
+    verse: { ref: "João 19:19", text: "E Pilatos escreveu também um título, e pô-lo em cima da cruz; e nele estava escrito: JESUS NAZARENO, O REI DOS JUDEUS." } },
+  { key: "hosana", q: "O que quer dizer Hosana?", go: ["sl118", "mt21"],
+    body: [
+      "Hosana vem do hebraico hoshía na, que quer dizer “salva-nos, por favor” ou “salva agora”. É um pedido de socorro tirado do Salmo 118, que os peregrinos cantavam a caminho de Jerusalém nas grandes festas. Com o tempo, virou também um grito de festa, como um “viva!”.",
+      "Quando o povo gritou Hosana para Jesus, estava dizendo: salva-nos! Eles pensavam em ser salvos dos romanos. Os ramos de palmeira que agitavam eram um símbolo de vitória do povo judeu.",
+      "Poucos dias depois, a mesma cidade gritou “crucifica-o”. E Jesus respondeu ao pedido de Hosana de um jeito que eles não imaginavam: salvou morrendo na cruz."
+    ],
+    verse: { ref: "João 12:13", text: "Tomaram ramos de palmeiras, e saíram-lhe ao encontro, e clamavam: Hosana! Bendito o Rei de Israel que vem em nome do Senhor." } },
+  { key: "jumento", q: "Por que Jesus entrou num jumentinho?", go: ["zc9", "mt21"],
+    body: [
+      "Reis e generais vitoriosos entravam nas cidades montados em cavalos, que eram animais de guerra. O jumento era animal de trabalho, usado por gente simples, e lembrava paz.",
+      "Ao entrar em Jerusalém num jumentinho, Jesus fez o que o profeta Zacarias tinha anunciado: um rei humilde, que vem trazendo paz e não guerra. Estender mantos no chão era um costume antigo para receber um novo rei."
+    ],
+    verse: { ref: "2 Reis 9:13", text: "Então se apressaram, e tomou cada um a sua roupa, e a puseram debaixo dele, no mais alto dos degraus; e tocaram a buzina, e disseram: Jeú reina!" } },
+  { key: "pes", q: "Por que lavar os pés era tão marcante?", go: ["jo13", "is53"],
+    body: [
+      "As pessoas andavam de sandálias por estradas de terra, cheias de poeira e de sujeira de animais. Ao chegar a uma casa, um servo lavava os pés dos convidados. Era um dos trabalhos mais humildes que existiam.",
+      "Nenhum discípulo esperaria isso do mestre. Por isso Pedro reagiu espantado. Jesus, o rei, fez o trabalho do servo e pediu que eles também servissem uns aos outros."
+    ],
+    verse: { ref: "João 13:6-7", text: "Aproximou-se, pois, de Simão Pedro, que lhe disse: Senhor, tu lavas-me os pés a mim? Respondeu Jesus, e disse-lhe: O que eu faço não o sabes tu agora, mas tu o saberás depois." } },
+  { key: "lazaro", q: "Por que importa que Lázaro estava morto havia quatro dias?", go: ["jo11", "jo20", "mt28"],
+    body: [
+      "Jesus soube que Lázaro estava doente e, mesmo assim, ficou mais dois dias onde estava (João 11:6). Quando chegou, Lázaro já estava sepultado havia quatro dias.",
+      "Isso fazia muita diferença. Uma crença judaica, registrada mais tarde nos escritos dos rabinos (Gênesis Rabá 100:7), dizia que a alma ficava rondando o corpo por três dias, como se ainda pudesse voltar. No quarto dia, quando o corpo começava a se desfazer, a morte era vista como definitiva.",
+      "Ninguém ali poderia dizer que Lázaro só estava desmaiado. Marta até avisou que já cheirava mal. Ao chamar Lázaro para fora do túmulo, Jesus mostrou poder sobre uma morte que todos consideravam sem volta."
+    ],
+    verse: { ref: "João 11:39", text: "Disse Jesus: Tirai a pedra. Marta, irmã do defunto, disse-lhe: Senhor, já cheira mal, porque é já de quatro dias." } },
+  { key: "pascoa", q: "Como era a Páscoa em Jerusalém?", go: ["ex12", "jo1", "jo19d"],
+    body: [
+      "Na Páscoa, judeus de muitos lugares viajavam para Jerusalém, e a cidade ficava lotada. Cada família levava um cordeiro, que era sacrificado no templo na véspera da festa e comido à noite, para lembrar a noite em que Deus tirou o povo do Egito.",
+      "O Evangelho de João conta que Jesus foi condenado justamente no “dia da preparação da Páscoa”, quando os cordeiros estavam sendo preparados. Por isso João Batista o chamou de “Cordeiro de Deus”."
+    ],
+    verse: { ref: "João 19:14", text: "E era a preparação da páscoa, e quase à hora sexta; e disse aos judeus: Eis aqui o vosso Rei." } },
+  { key: "cruz", q: "O que a cruz significava naquele tempo?", go: ["dt21", "gl3", "mt27"],
+    body: [
+      "A crucificação era um castigo romano para escravos, bandidos e rebeldes contra o império. Era lenta, pública e humilhante: a pessoa ficava pendurada à beira do caminho, à vista de todos. Cidadãos romanos, em geral, não podiam ser crucificados.",
+      "Para os judeus havia mais um peso: a Lei dizia que quem era pendurado num madeiro era maldito. Pregar um Messias crucificado soava absurdo, e Paulo sabia disso."
+    ],
+    verse: { ref: "1 Coríntios 1:23", text: "Mas nós pregamos a Cristo crucificado, que é escândalo para os judeus, e loucura para os gregos." } },
+  { key: "veu", q: "O que era o véu do templo?", go: ["lc23", "hb10"],
+    body: [
+      "Dentro do templo de Jerusalém, uma cortina grossa fechava o Santo dos Santos, o lugar mais sagrado de todos. Só o sumo sacerdote podia entrar ali, uma única vez por ano, no Dia da Expiação, levando o sangue de um sacrifício (Hebreus 9:7).",
+      "Quando Jesus morreu, essa cortina se rasgou de alto a baixo. Muitos leem nisso um sinal: o rasgo começou de cima, como se o próprio Deus abrisse o caminho até ele."
+    ],
+    verse: { ref: "Mateus 27:51", text: "E eis que o véu do templo se rasgou em dois, de alto a baixo; e tremeu a terra, e fenderam-se as pedras." } },
+  { key: "tumulo", q: "Como eram os túmulos?", go: ["mt28", "jo11"],
+    body: [
+      "Quem tinha recursos era sepultado em túmulos cavados na rocha, parecidos com pequenas grutas. A entrada era fechada com uma pedra grande, às vezes redonda, que rolava num sulco. O corpo era envolvido em faixas de pano com perfumes e especiarias, e o enterro acontecia no mesmo dia da morte.",
+      "Jesus foi colocado no túmulo novo de José de Arimateia (Mateus 27:60). Os chefes ainda pediram guardas e selaram a pedra (Mateus 27:66). Por isso as mulheres se preocupavam em como entrar."
+    ],
+    verse: { ref: "Marcos 16:3-4", text: "E diziam umas às outras: Quem nos revolverá a pedra da porta do sepulcro? E, olhando, viram que já a pedra estava revolvida; e era ela muito grande." } },
+  { key: "mulheres", q: "Por que é importante que as primeiras testemunhas foram mulheres?", go: ["mt28"],
+    body: [
+      "Naquela época, a palavra de uma mulher valia pouco, e em muitos casos nem era aceita como testemunho num tribunal.",
+      "Quem quisesse inventar uma história para convencer as pessoas escolheria homens importantes como testemunhas. Os Evangelhos contam o contrário: as primeiras a encontrar o túmulo vazio foram mulheres, e no começo os próprios apóstolos não acreditaram nelas."
+    ],
+    verse: { ref: "Lucas 24:10-11", text: "E eram Maria Madalena, e Joana, e Maria, mãe de Tiago, e as outras que com elas estavam, as que diziam estas coisas aos apóstolos. E as suas palavras lhes pareciam como desvario, e não as creram." } },
+  { key: "tresdias", q: "Três dias, de sexta a domingo?", go: ["mt12", "jn1", "os6", "mt28"],
+    body: [
+      "Hoje contamos três dias como 72 horas. Os judeus contavam diferente: qualquer parte de um dia já contava como um dia. E o dia começava ao pôr do sol, não à meia-noite.",
+      "Jesus morreu na sexta à tarde (primeiro dia), ficou no túmulo durante o sábado (segundo dia) e ressuscitou no domingo bem cedo (terceiro dia). Por isso “três dias e três noites”, como Jonas, e “ao terceiro dia” falam do mesmo período."
+    ],
+    verse: { ref: "Lucas 24:46", text: "E disse-lhes: Assim está escrito, e assim convinha que o Cristo padecesse, e ao terceiro dia ressuscitasse dentre os mortos." } }
+];
+const EPK = {};
+const ctxOf = {};
+EP.forEach(e => { EPK[e.key] = e; e.go.forEach(id => (ctxOf[id] = ctxOf[id] || []).push(e.key)); });
 const START = "mt27";
 const LINK_RE = /\[([^\]|]+)\|([a-z0-9]+)\]/g;
 const NS = "http://www.w3.org/2000/svg";
@@ -407,24 +556,47 @@ const fromHash = location.hash.slice(1);
 let cur = P[fromHash] ? fromHash : START;
 const stack = [];
 const path = [cur];
+let view = "texto";
 visited.add(cur);
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canSpeak = "speechSynthesis" in window;
 
+function scrollCard() { document.getElementById("card").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }
+function setHash(h) { if (location.hash.slice(1) !== h) location.hash = h; }
+function showView(v) {
+  stopSpeech();
+  view = v;
+  document.getElementById("vTexto").hidden = v !== "texto";
+  document.getElementById("vEpoca").hidden = v !== "epoca";
+  document.getElementById("epocaBtn").setAttribute("aria-pressed", v === "epoca" ? "true" : "false");
+  document.getElementById("voltar").disabled = v === "texto" && !stack.length;
+}
+function openEpoca(key) {
+  if (view !== "epoca") { showView("epoca"); window.scrollTo({ top: 0 }); }
+  const el = key && document.getElementById("ep-" + key);
+  if (el) {
+    el.open = true;
+    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    setHash("epoca-" + key);
+  } else setHash("epoca");
+}
 function go(id) {
-  if (!P[id] || id === cur) return;
+  if (!P[id]) return;
+  if (id === cur) { if (view !== "texto") { showView("texto"); setHash(id); scrollCard(); } return; }
+  if (view !== "texto") showView("texto");
   stopSpeech();
   stack.push(cur);
   cur = id;
   path.push(id);
   visited.add(id);
   save("ecos-visitados", [...visited]);
-  if (location.hash.slice(1) !== id) location.hash = id;
+  setHash(id);
   render();
-  document.getElementById("card").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  scrollCard();
 }
 function back() {
+  if (view === "epoca") { showView("texto"); setHash(cur); scrollCard(); return; }
   if (!stack.length) return;
   stopSpeech();
   cur = stack.pop();
@@ -433,24 +605,37 @@ function back() {
   render();
   document.getElementById("card").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
-addEventListener("hashchange", () => { const id = location.hash.slice(1); if (P[id] && id !== cur) go(id); });
+addEventListener("hashchange", () => {
+  const h = location.hash.slice(1);
+  if (h === "epoca" || h.startsWith("epoca-")) { openEpoca(h.slice(6) || null); return; }
+  if (P[h] && (h !== cur || view !== "texto")) go(h);
+});
 
 /* Leitura em voz alta */
-let speaking = false;
-function stopSpeech() { if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} } speaking = false; const b = document.getElementById("ouvir"); if (b) b.textContent = "▶ Ouvir o texto"; }
-function speak() {
+let speakingBtn = null;
+function stopSpeech() {
+  if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (speakingBtn) speakingBtn.textContent = speakingBtn.dataset.label;
+  speakingBtn = null;
+}
+function speakText(text, btn) {
   if (!canSpeak) return;
-  if (speaking) { stopSpeech(); return; }
+  const same = speakingBtn === btn;
+  stopSpeech();
+  if (same) return;
   try {
-    const n = P[cur];
-    const u = new SpeechSynthesisUtterance(n.ref.replace(/:/g, ", versículo ") + ". " + plain(n.text).replace(/…/g, ". ") + ". Em palavras simples: " + n.simple);
+    const u = new SpeechSynthesisUtterance(text);
     u.lang = "pt-BR"; u.rate = 0.9;
-    u.onend = stopSpeech; u.onerror = stopSpeech;
+    u.onend = () => { if (speakingBtn === btn) stopSpeech(); };
+    u.onerror = u.onend;
     speechSynthesis.speak(u);
-    speaking = true;
-    document.getElementById("ouvir").textContent = "■ Parar a leitura";
+    speakingBtn = btn;
+    btn.textContent = "■ Parar a leitura";
   } catch (e) { stopSpeech(); }
 }
+const spokenRef = r => r.replace(/:/g, ", versículo ");
+function cardSpeech() { const n = P[cur]; return spokenRef(n.ref) + ". " + plain(n.text).replace(/…/g, ". ") + ". Em palavras simples: " + n.simple; }
+function epSpeech(key) { const e = EPK[key]; return e.q + " " + e.body.join(" ") + " Na Bíblia, " + spokenRef(e.verse.ref) + ": " + e.verse.text; }
 
 function renderCard() {
   const n = P[cur];
@@ -465,11 +650,12 @@ function renderCard() {
     <h2 class="ref">${n.ref}</h2>
     <p class="ptitle">${n.title}</p>
     <p class="scripture">${html}</p>
-    ${canSpeak ? `<div class="actions"><button class="btn" type="button" id="ouvir">▶ Ouvir o texto</button></div>` : ""}
+    ${canSpeak ? `<div class="actions"><button class="btn" type="button" id="ouvir" data-label="▶ Ouvir o texto">▶ Ouvir o texto</button></div>` : ""}
     <div class="simple"><h3>Em palavras simples</h3><p>${n.simple}</p></div>
+    ${(ctxOf[cur] || []).length ? `<div class="ctx"><span class="ctx-label">Para entender a época:</span>${ctxOf[cur].map(k => `<button class="chip" type="button" data-ctx="${k}">${EPK[k].q}</button>`).join("")}</div>` : ""}
     ${psalm}`;
   const o = document.getElementById("ouvir");
-  if (o) o.addEventListener("click", speak);
+  if (o) o.addEventListener("click", () => speakText(cardSpeech(), o));
 }
 
 function renderTrail() {
@@ -578,10 +764,30 @@ function render() {
   document.getElementById("inicio").disabled = cur === START;
 }
 
+function renderEpoca() {
+  document.getElementById("epList").innerHTML = EP.map(e => `
+    <details class="ep" id="ep-${e.key}">
+      <summary>${e.q}</summary>
+      <div class="ep-body">
+        ${e.body.map(p => `<p>${p}</p>`).join("")}
+        <blockquote class="verse"><p>${e.verse.text}</p><cite>${e.verse.ref}</cite></blockquote>
+        ${canSpeak ? `<div class="actions"><button class="btn" type="button" data-speak="${e.key}" data-label="▶ Ouvir a explicação">▶ Ouvir a explicação</button></div>` : ""}
+        <div class="ep-links"><span>Veja nos textos:</span>${e.go.map(id => `<button class="chip ${P[id].t}" type="button" data-go="${id}">${P[id].short} · ${P[id].title}</button>`).join("")}</div>
+      </div>
+    </details>`).join("");
+}
+
 document.addEventListener("click", e => {
+  const s = e.target.closest("[data-speak]");
+  if (s) { speakText(epSpeech(s.dataset.speak), s); return; }
+  const c = e.target.closest("[data-ctx]");
+  if (c) { openEpoca(c.dataset.ctx); return; }
+  const v = e.target.closest("[data-view]");
+  if (v) { back(); return; }
   const t = e.target.closest("[data-go]");
   if (t) { e.preventDefault(); go(t.dataset.go); }
 });
+document.getElementById("epocaBtn").addEventListener("click", () => { if (view === "epoca") back(); else openEpoca(null); });
 document.getElementById("voltar").addEventListener("click", back);
 document.getElementById("inicio").addEventListener("click", () => go(START));
 document.getElementById("irMapa").addEventListener("click", () => document.getElementById("mapa").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));
@@ -598,7 +804,9 @@ document.getElementById("maior").addEventListener("click", () => step(1));
 if (!SCALES.includes(scale)) scale = 1;
 applyScale();
 save("ecos-visitados", [...visited]);
+renderEpoca();
 render();
+if (fromHash === "epoca" || fromHash.startsWith("epoca-")) openEpoca(fromHash.slice(6) || null);
 </script>
 </body>
 </html>
