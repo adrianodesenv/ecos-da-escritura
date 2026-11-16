@@ -176,6 +176,17 @@ footer p { margin: 0; max-width: 65ch; }
 .btn.srcbtn { background: var(--card); border-color: var(--old); border-style: dashed; }
 .btn.srcbtn[aria-pressed="true"] { background: var(--old); color: var(--card); border-style: solid; }
 .label-short { display: none; }
+.themes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.tbtn {
+  min-height: 46px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 700 1rem/1 var(--ui);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.tbtn small { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tbtn:hover { border-color: var(--focus); }
+.tbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.tbtn[aria-pressed="true"] small { color: var(--paper); }
+.map-note { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--paper); border: 1px dashed var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .chip.src-chip { border-style: dashed; background: var(--card); }
 .src { margin: 0; font-size: .98rem; color: var(--muted); border: 1px dashed var(--old); border-radius: 10px; padding: 10px 12px; max-width: 62ch; }
 .src b { color: var(--old); }
@@ -251,7 +262,9 @@ footer p { margin: 0; max-width: 65ch; }
 
   <section aria-labelledby="h-mapa" id="mapa">
     <h2 id="h-mapa">Mapa de todas as conexões</h2>
-    <p class="hint">À esquerda, textos escritos antes de Jesus. À direita, textos escritos depois. Cada linha é uma ponte entre eles. <span class="progress" id="progress"></span></p>
+    <p class="hint">À esquerda, textos escritos antes de Jesus. À direita, textos escritos depois. Cada linha é uma ponte entre eles. Escolha um tema para ver só os textos daquele assunto. <span class="progress" id="progress"></span></p>
+    <div class="themes" id="themes" role="group" aria-label="Escolher o tema do mapa"></div>
+    <p class="map-note" id="mapNote" hidden></p>
     <div class="graph" id="full"></div>
     <div class="legend">
       <span><i style="background:var(--old)"></i>Antigo Testamento</span>
@@ -655,6 +668,17 @@ REL.forEach(([a, b, note]) => { relNote[a + "|" + b] = note; relNote[b + "|" + a
 const ORDER_OLD = ["gn3","gn22","ex12","ex16","ex40","lv13","lv19","lv23","nm21","nm24","dt6","dt18","dt21","2sm7","2sm12","1rs17","2rs4","2rs5","jb9","jb19","sl16","sl22a","sl22b","sl22c","sl23","sl31","sl51","sl69","sl103","sl107","sl118","is5","is6","is7","is9","is25","is35","is49","is53","is55","is61","jr31","ez17","ez34","os6","os11","os13","am8","am9","jn1","mq5","zc9","zc12"];
 const ORDER_NEW = ["mt1","mt2a","mt2b","mt2c","mt11","mt12","mt13a","mt13b","mt14","mt21","mt21b","mt25","mt27","mt27b","mt28","mc1","mc4","lc1","lc2a","lc2b","lc2c","lc4a","lc4b","lc7","lc10","lc15a","lc15b","lc18","lc23","lc24","jo1b","jo1","jo2b","jo2","jo3","jo6","jo9","jo10","jo11","jo13","jo19a","jo19b","jo19c","jo19d","jo20","at2","at8","1co15a","1co15b","gl3","gl4","hb2","hb10","1pe2"];
 
+/* Temas do mapa completo. Um texto pode estar em mais de um tema. */
+const THEMES = [
+  { id: "todos", label: "Todos" },
+  { id: "nascimento", label: "Nascimento", ids: ["gn3","gl4","2sm7","lc1","is7","mt1","mq5","lc2a","lc2b","is9","lc2c","is49","mt2a","nm24","mt2b","os11","mt2c","jr31","jo1b","ex40"] },
+  { id: "milagres", label: "Milagres", ids: ["is61","lc4a","lc4b","1rs17","lc7","2rs5","lv13","mc1","is35","mt11","jo9","jo2b","am9","ex16","2rs4","dt18","jo6","mc4","sl107","mt14","jb9","jo11","jn1"] },
+  { id: "parabolas", label: "Parábolas", ids: ["jo10","ez34","sl23","lc15a","lc15b","sl103","os11","mt21b","is5","sl118","mt13a","is55","is6","mt13b","ez17","lc10","dt6","lv19","lc18","sl51","2sm12","mt25"] },
+  { id: "cruz", label: "Cruz", ids: ["mt21","zc9","sl118","jo13","mt27","mt27b","sl22a","sl22b","jo19a","jo19b","jo19c","jo19d","lc23","sl31","sl69","ex12","jo1","gn22","is53","1pe2","at8","zc12","am8","jo3","nm21","hb10","dt21","gl3","gn3"] },
+  { id: "ressurreicao", label: "Ressurreição", ids: ["sl22c","hb2","jo20","mt12","jn1","mt28","jo2","sl16","at2","os6","1co15a","lv23","is25","os13","1co15b","jb19","lc24","jo11","lc7"] }
+];
+const themeOf = id => THEMES.find(t => t.ids && t.ids.includes(id));
+
 /* Como era na época: costumes que explicam os textos. "go" liga cada explicação aos textos do grafo. */
 const EP = [
   { key: "rei", q: "Que rei os judeus esperavam?", go: ["mt21", "zc9", "is53", "mt27"],
@@ -957,6 +981,9 @@ let cur = P[fromHash] ? fromHash : START;
 const stack = [];
 const path = [cur];
 let view = "texto";
+// O mapa abre no tema escolhido da última vez ou, na primeira visita, no tema do texto atual.
+let theme = load("ecos-tema", null);
+if (!THEMES.some(t => t.id === theme)) theme = (themeOf(cur) || THEMES[0]).id;
 visited.add(cur);
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1148,17 +1175,21 @@ function renderEgo() {
 function renderFull() {
   const box = document.getElementById("full");
   const W = 440, rowH = 40, top = 44;
-  const H = top + ORDER_NEW.length * rowH + 10;
+  const T = THEMES.find(t => t.id === theme);
+  const inTheme = id => !T.ids || T.ids.includes(id);
+  const OLD = ORDER_OLD.filter(inTheme), NEW = ORDER_NEW.filter(inTheme);
+  const rows = Math.max(OLD.length, NEW.length, 1);
+  const H = top + rows * rowH + 10;
   const xOld = 92, xNew = 348, half = 82;
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Mapa com todos os textos e suas ligações" });
   svgEl("text", { x: xOld, y: 22, "text-anchor": "middle", class: "colhead" }, svg).textContent = "ANTES DE JESUS";
   svgEl("text", { x: xNew, y: 22, "text-anchor": "middle", class: "colhead" }, svg).textContent = "DEPOIS DE JESUS";
-  const span = ORDER_NEW.length * rowH;
+  const span = rows * rowH;
   const at = {};
-  ORDER_OLD.forEach((id, i) => at[id] = [xOld, top + (i + 0.5) * span / ORDER_OLD.length]);
-  ORDER_NEW.forEach((id, i) => at[id] = [xNew, top + (i + 0.5) * rowH]);
+  OLD.forEach((id, i) => at[id] = [xOld, top + (i + 0.5) * span / OLD.length]);
+  NEW.forEach((id, i) => at[id] = [xNew, top + (i + 0.5) * span / NEW.length]);
   const edgeLayer = svgEl("g", {}, svg);
-  allEdges.forEach(([a, b]) => {
+  allEdges.filter(([a, b]) => at[a] && at[b]).forEach(([a, b]) => {
     const [ax, ay] = at[a], [bx, by] = at[b];
     const on = a === cur || b === cur;
     let d;
@@ -1179,6 +1210,13 @@ function renderFull() {
     pill(svg, id, x, y, { center: id === cur, check: id !== cur && visited.has(id), faded: id !== cur && !adj[cur].has(id) && !visited.has(id) });
   }
   box.replaceChildren(svg);
+  document.getElementById("themes").innerHTML = THEMES.map(t =>
+    `<button class="tbtn" type="button" data-theme="${t.id}" aria-pressed="${t.id === theme}">${t.label} <small>${t.ids ? t.ids.length : Object.keys(P).length}</small></button>`).join("");
+  const note = document.getElementById("mapNote");
+  const home = themeOf(cur);
+  note.hidden = inTheme(cur);
+  if (!inTheme(cur)) note.innerHTML = `<span>${P[cur].ref}, que você está lendo, não aparece em “${T.label}”.</span>
+    <button class="tbtn" type="button" data-theme="${home ? home.id : "todos"}">Mostrar ${home ? home.label : "Todos"}</button>`;
   document.getElementById("progress").textContent = `Você já leu ${visited.size} de ${Object.keys(P).length} textos.`;
 }
 
@@ -1205,6 +1243,8 @@ function renderEpoca() {
 }
 
 document.addEventListener("click", e => {
+  const th = e.target.closest("[data-theme]");
+  if (th) { theme = th.dataset.theme; save("ecos-tema", theme); renderFull(); return; }
   const s = e.target.closest("[data-speak]");
   if (s) { speakText(epSpeech(s.dataset.speak), s); return; }
   const c = e.target.closest("[data-ctx]");
