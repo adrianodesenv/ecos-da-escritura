@@ -190,6 +190,8 @@ footer p { margin: 0; max-width: 65ch; }
 .chip.src-chip { border-style: dashed; background: var(--card); }
 .src { margin: 0; font-size: .98rem; color: var(--muted); border: 1px dashed var(--old); border-radius: 10px; padding: 10px 12px; max-width: 62ch; }
 .src b { color: var(--old); }
+.resumo { margin: 0; font-size: 1.12rem; max-width: 62ch; background: var(--new-soft); border-radius: 12px; padding: 12px 14px; }
+.resumo b { color: var(--new); }
 .ep { background: var(--card); border: 2px solid var(--line); border-radius: 16px; scroll-margin-top: 140px; }
 .ep[open] { border-color: var(--old); }
 .ep summary {
@@ -739,12 +741,15 @@ const EP = [
       "Jesus foi colocado no túmulo novo de José de Arimateia (Mateus 27:60). Os chefes ainda pediram guardas e selaram a pedra (Mateus 27:66). Por isso as mulheres se preocupavam em como entrar."
     ],
     verse: { ref: "Marcos 16:3-4", text: "E diziam umas às outras: Quem nos revolverá a pedra da porta do sepulcro? E, olhando, viram que já a pedra estava revolvida; e era ela muito grande." } },
-  { key: "mulheres", q: "Por que é importante que as primeiras testemunhas foram mulheres?", go: ["mt28"],
+  { key: "mulheres", q: "Por que importa que as primeiras testemunhas da ressurreição foram mulheres?", go: ["mt28", "jo20"],
     source: "Flávio Josefo, Antiguidades Judaicas 4.219; Mishná, tratado Shevuot 4:1",
     body: [
-      "Naquela época, a palavra de uma mulher valia pouco, e em muitos casos nem era aceita como testemunho num tribunal. O historiador judeu Flávio Josefo, que viveu no mesmo século que os apóstolos, escreveu que o testemunho de mulheres não devia ser admitido.",
-      "Quem quisesse inventar uma história para convencer as pessoas escolheria homens importantes como testemunhas. Os Evangelhos contam o contrário: as primeiras a encontrar o túmulo vazio foram mulheres, e no começo os próprios apóstolos não acreditaram nelas."
+      "Naquela época, a palavra de uma mulher valia pouco. Em muitos casos, nem era aceita como testemunho num tribunal. O historiador judeu Flávio Josefo, que viveu no mesmo século que os apóstolos, escreveu que o testemunho de mulheres não devia ser admitido.",
+      "Isso importa por dois motivos. Primeiro: quem quisesse inventar uma história para convencer as pessoas escolheria homens importantes como testemunhas, e não mulheres. Se os Evangelhos contam que foram elas, e que nem os apóstolos acreditaram no começo, é porque foi assim que aconteceu, mesmo sendo um detalhe que, para a época, deixava a história mais difícil de aceitar.",
+      "Segundo: Deus escolheu justamente quem a sociedade não ouvia para dar a notícia mais importante de todas. Jesus já tratava as mulheres de outro jeito: conversava com elas em público, ensinava Maria de Betânia sentada aos seus pés, como uma discípula (Lucas 10:39), e era acompanhado e ajudado por várias mulheres nas viagens (Lucas 8:1-3).",
+      "E a situação delas mudou depois disso? Entre os primeiros cristãos, em parte, sim. Paulo escreveu que em Cristo “não há macho nem fêmea” (Gálatas 3:28) e cita mulheres que serviam e ajudavam a liderar as igrejas, como Febe e Priscila (Romanos 16:1-3). Mas na sociedade em geral a mudança foi lenta e levou muitos séculos."
     ],
+    resumo: "As mulheres foram as primeiras testemunhas da ressurreição numa época em que a palavra delas nem valia no tribunal. Isso mostra que os Evangelhos não inventaram a história para impressionar, e que Deus deu voz a quem a sociedade calava. Entre os primeiros cristãos, isso ajudou a mudar o lugar das mulheres, mas fora das igrejas a mudança demorou muito.",
     verse: { ref: "Lucas 24:10-11", text: "E eram Maria Madalena, e Joana, e Maria, mãe de Tiago, e as outras que com elas estavam, as que diziam estas coisas aos apóstolos. E as suas palavras lhes pareciam como desvario, e não as creram." } },
   { key: "tresdias", q: "Três dias, de sexta a domingo?", go: ["mt12", "jn1", "os6", "mt28"],
     body: [
@@ -1072,7 +1077,7 @@ function speakText(text, btn) {
 }
 const spokenRef = r => r.replace(/:/g, ", versículo ");
 function cardSpeech() { const n = P[cur]; return spokenRef(n.ref) + ". " + plain(n.text).replace(/…/g, ". ") + ". Em palavras simples: " + n.simple; }
-function epSpeech(key) { const e = EPK[key]; return e.q + " " + e.body.join(" ") + (e.verse ? " Na Bíblia, " + spokenRef(e.verse.ref) + ": " + e.verse.text : ""); }
+function epSpeech(key) { const e = EPK[key]; return e.q + " " + e.body.join(" ") + (e.resumo ? " Em resumo: " + e.resumo : "") + (e.verse ? " Na Bíblia, " + spokenRef(e.verse.ref) + ": " + e.verse.text : ""); }
 
 function renderCard() {
   const n = P[cur];
@@ -1232,6 +1237,7 @@ function renderEpoca() {
       <summary>${e.q}</summary>
       <div class="ep-body">
         ${e.body.map(p => `<p>${p}</p>`).join("")}
+        ${e.resumo ? `<p class="resumo"><b>Em resumo:</b> ${e.resumo}</p>` : ""}
         ${e.source ? `<p class="src"><b>Fonte fora da Bíblia:</b> ${e.source}</p>` : ""}
         ${e.verse ? `<blockquote class="verse"><p>${e.verse.text}</p><cite>${e.verse.ref}</cite></blockquote>` : ""}
         ${canSpeak ? `<div class="actions"><button class="btn" type="button" data-speak="${e.key}" data-label="▶ Ouvir a explicação">▶ Ouvir a explicação</button></div>` : ""}
