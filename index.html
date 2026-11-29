@@ -163,7 +163,9 @@ footer p { margin: 0; max-width: 65ch; }
 
 /* Como era na época */
 .stack { display: flex; flex-direction: column; gap: 22px; }
-.btn.ctxbtn { background: var(--old-soft); border-color: var(--old); }
+/* Mapa, Época e Fora da Bíblia: cada um com a sua cor de borda; só o da tela aberta fica preenchido. */
+#irMapa { border-color: var(--new); }
+.btn.ctxbtn { background: var(--card); border-color: var(--old); }
 .btn.ctxbtn[aria-pressed="true"] { background: var(--old); color: var(--card); }
 .chip {
   min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer; text-align: left;
