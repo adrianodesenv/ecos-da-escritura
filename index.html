@@ -1611,7 +1611,8 @@ function pillSize(id, opts = {}) {
   const fs = opts.center ? 15 : 13;
   if (opts.kw) {
     const kw = KW[id] || "";
-    return { label, kw, fs: 13, w: Math.max(label.length * 13 * 0.56, kw.length * 11.5 * 0.5) + 26, h: 48 };
+    const kfs = opts.center ? 15 : 13;
+    return { label, kw, fs: kfs, w: Math.max(label.length * kfs * 0.56, kw.length * 11.5 * 0.5) + 26, h: opts.center ? 52 : 48 };
   }
   return { label, fs, w: Math.max(70, label.length * fs * 0.56 + 26), h: opts.center ? 42 : 34 };
 }
@@ -1637,12 +1638,13 @@ function renderEgo() {
   const nb = neighborsOf(cur);
   // Até 8 ligações: círculo em volta do texto. Mais que isso: duas colunas, para as bolinhas não se encostarem.
   // A largura do desenho sai do tamanho real dos nomes, para nada encostar nem sair da borda.
-  const many = nb.length > 8, half = Math.ceil(nb.length / 2), gap = 42;
-  const sideHalf = Math.max(...nb.map(id => pillSize(id, { check: visited.has(id) }).w / 2), 35);
-  const centerHalf = pillSize(cur, { center: true }).w / 2;
-  const rx = Math.max(170, centerHalf + sideHalf + 12), ry = 122;
+  // Balões com duas linhas (referência e palavras-chave): mais espaço entre eles.
+  const many = nb.length > 8, half = Math.ceil(nb.length / 2), gap = 58;
+  const sideHalf = Math.max(...nb.map(id => pillSize(id, { kw: true, check: visited.has(id) }).w / 2), 35);
+  const centerHalf = pillSize(cur, { kw: true, center: true }).w / 2;
+  const rx = Math.max(170, centerHalf + sideHalf + 12), ry = nb.length > 6 ? 175 : 140;
   const W = many ? 2 * (2 * sideHalf + 16 + centerHalf) : 2 * (rx + sideHalf + 4);
-  const H = many ? half * gap + 30 : 320, cx = W / 2, cy = H / 2;
+  const H = many ? half * gap + 30 : 2 * ry + 60, cx = W / 2, cy = H / 2;
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Grafo: ${P[cur].ref} ligado a ${nb.length} textos` });
   const pos = nb.map((id, i) => {
     if (many) {
@@ -1653,8 +1655,8 @@ function renderEgo() {
     return [id, cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
   });
   pos.forEach(([, x, y]) => svgEl("line", { x1: cx, y1: cy, x2: x, y2: y, class: "edge on" }, svg));
-  pos.forEach(([id, x, y]) => pill(svg, id, x, y, { check: visited.has(id) }));
-  pill(svg, cur, cx, cy, { center: true });
+  pos.forEach(([id, x, y]) => pill(svg, id, x, y, { kw: true, check: visited.has(id) }));
+  pill(svg, cur, cx, cy, { kw: true, center: true });
   box.replaceChildren(svg);
 }
 
