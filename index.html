@@ -172,6 +172,7 @@ footer p { margin: 0; max-width: 65ch; }
 .ctx, .ep-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ctx-label, .ep-links > span { font-weight: 700; color: var(--muted); margin-right: 4px; }
 .ep-head { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.ep-head .search { align-self: stretch; }
 .ep-list { display: flex; flex-direction: column; gap: 12px; }
 .btn.srcbtn { background: var(--card); border-color: var(--old); border-style: dashed; }
 .btn.srcbtn[aria-pressed="true"] { background: var(--old); color: var(--card); border-style: solid; }
@@ -212,7 +213,8 @@ footer p { margin: 0; max-width: 65ch; }
 .verse cite { font-style: normal; font-weight: 700; color: var(--muted); font-size: .95rem; }
 
 /* Busca */
-.search { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.search { display: flex; flex-direction: column; gap: 8px; }
+#mapa .search { margin: 0 0 12px; }
 .search label { font: 700 1.15rem/1.3 var(--display); }
 .search-row { display: flex; gap: 8px; }
 .search input {
@@ -229,7 +231,7 @@ footer p { margin: 0; max-width: 65ch; }
 .res-ref { font: 700 1.3rem/1.2 var(--display); margin: 0; }
 .res-title { color: var(--muted); }
 .res-text { margin: 0; font-family: var(--read); font-size: 1.12rem; line-height: 1.7; max-width: 62ch; }
-.res mark, .res-ep mark { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 2px; }
+.res mark, .ep mark { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 2px; }
 .res-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .res-links > span { font-weight: 700; color: var(--muted); margin-right: 4px; }
 .res .chip { min-height: 40px; padding: 6px 12px; font-size: .92rem; }
@@ -273,18 +275,18 @@ footer p { margin: 0; max-width: 65ch; }
       <li><b>2</b><span>Toque numa frase amarela.</span></li>
       <li><b>3</b><span>Veja onde ela aparece em outra parte da Bíblia. Para voltar, toque em “Voltar”.</span></li>
     </ol>
-    <div class="search" role="search">
-      <label for="busca">Buscar nos textos</label>
-      <div class="search-row">
-        <input id="busca" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: videira, cordeiro, Elias, João 15" aria-describedby="buscaDica">
-        <button class="btn" id="limpar" type="button" hidden>Limpar</button>
-      </div>
-      <p class="search-hint" id="buscaDica">Digite uma palavra, um nome ou um capítulo. Não precisa de acento.</p>
-      <div class="results" id="resultados" aria-live="polite"></div>
-    </div>
   </header>
 
   <main class="stack" id="vTexto">
+  <div class="search" role="search" aria-label="Buscar nos textos bíblicos">
+    <label for="busca">Buscar nos textos bíblicos</label>
+    <div class="search-row">
+      <input id="busca" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: videira, cordeiro, Elias, João 15" aria-describedby="buscaDica">
+      <button class="btn" type="button" data-clear="busca" hidden>Limpar</button>
+    </div>
+    <p class="search-hint" id="buscaDica">Procura só nos versículos. Digite uma palavra, um nome ou um capítulo. Não precisa de acento.</p>
+    <div class="results" id="resultados" aria-live="polite"></div>
+  </div>
   <div class="trail" id="trail" aria-label="Seu caminho"></div>
 
   <article class="card" id="card" aria-live="polite"></article>
@@ -300,6 +302,14 @@ footer p { margin: 0; max-width: 65ch; }
     <h2 id="h-mapa">Mapa de todas as conexões</h2>
     <p class="hint">À esquerda, textos escritos antes de Jesus. À direita, textos escritos depois. Cada linha é uma ponte entre eles. Escolha um tema para ver só os textos daquele assunto. <span class="progress" id="progress"></span></p>
     <div class="themes" id="themes" role="group" aria-label="Escolher o tema do mapa"></div>
+    <div class="search" role="search" aria-label="Procurar no mapa">
+      <label for="mapaBusca">Procurar no mapa</label>
+      <div class="search-row">
+        <input id="mapaBusca" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Isaías, cordeiro, Salmo" aria-describedby="mapaBuscaDica">
+        <button class="btn" type="button" data-clear="mapaBusca" hidden>Limpar</button>
+      </div>
+      <p class="search-hint" id="mapaBuscaDica" aria-live="polite">Mostra no mapa só os textos com essa palavra, dentro do tema escolhido.</p>
+    </div>
     <p class="map-note" id="mapNote" hidden></p>
     <div class="graph" id="full"></div>
     <div class="legend">
@@ -316,6 +326,14 @@ footer p { margin: 0; max-width: 65ch; }
       <h2 class="ref" id="h-epoca">Como era na época</h2>
       <p class="lead">Costumes e ideias do tempo de Jesus que não são óbvios para nós hoje. Toque numa pergunta para abrir a resposta.</p>
       <button class="btn" type="button" data-view="texto">← Voltar aos textos</button>
+      <div class="search" role="search" aria-label="Buscar em “Como era na época”">
+        <label for="epocaBusca">Buscar em “Como era na época”</label>
+        <div class="search-row">
+          <input id="epocaBusca" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Páscoa, cruz, pastor" aria-describedby="epocaBuscaDica">
+          <button class="btn" type="button" data-clear="epocaBusca" hidden>Limpar</button>
+        </div>
+        <p class="search-hint" id="epocaBuscaDica" aria-live="polite">Procura só nas explicações desta parte.</p>
+      </div>
     </div>
     <div class="ep-list" id="epList"></div>
   </section>
@@ -326,6 +344,14 @@ footer p { margin: 0; max-width: 65ch; }
       <h2 class="ref" id="h-fontes">Fora da Bíblia</h2>
       <p class="lead">O que os mestres judeus ensinavam e o que historiadores daquele tempo registraram. Esses escritos não são Bíblia, mas mostram como ela era lida. Cada resposta diz de onde a informação vem.</p>
       <button class="btn" type="button" data-view="texto">← Voltar aos textos</button>
+      <div class="search" role="search" aria-label="Buscar em “Fora da Bíblia”">
+        <label for="fontesBusca">Buscar em “Fora da Bíblia”</label>
+        <div class="search-row">
+          <input id="fontesBusca" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Josefo, Talmud, Melquisedeque" aria-describedby="fontesBuscaDica">
+          <button class="btn" type="button" data-clear="fontesBusca" hidden>Limpar</button>
+        </div>
+        <p class="search-hint" id="fontesBuscaDica" aria-live="polite">Procura só nas explicações e fontes desta parte.</p>
+      </div>
     </div>
     <div class="ep-list" id="fontesList"></div>
   </section>
@@ -1296,6 +1322,7 @@ function showView(v) {
 function openPanel(v, key) {
   if (key && EPK[key]) v = EPK[key].group === "fontes" ? "fontes" : "epoca";
   if (view !== v) { showView(v); window.scrollTo({ top: 0 }); }
+  if (key && !document.getElementById("ep-" + key)) clearSearch(v === "fontes" ? "fontesBusca" : "epocaBusca");
   const el = key && document.getElementById("ep-" + key);
   if (el) {
     el.open = true;
@@ -1467,7 +1494,10 @@ function renderFull() {
   const W = 440, rowH = 40, top = 44;
   const T = THEMES.find(t => t.id === theme);
   const inTheme = id => !T.ids || T.ids.includes(id);
-  const OLD = ORDER_OLD.filter(inTheme), NEW = ORDER_NEW.filter(inTheme);
+  const mTerms = termsOf(mapQuery);
+  const inQuery = id => !mTerms.length || mTerms.every(t => { const e = searchIndex.find(x => x.id === id); return (e.ref + " " + e.title + " " + e.text + " " + e.simple).includes(t); });
+  const show = id => inTheme(id) && inQuery(id);
+  const OLD = ORDER_OLD.filter(show), NEW = ORDER_NEW.filter(show);
   const rows = Math.max(OLD.length, NEW.length, 1);
   const H = top + rows * rowH + 10;
   const xOld = 92, xNew = 348, half = 82;
@@ -1504,7 +1534,13 @@ function renderFull() {
     `<button class="tbtn" type="button" data-theme="${t.id}" aria-pressed="${t.id === theme}">${t.label} <small>${t.ids ? t.ids.length : Object.keys(P).length}</small></button>`).join("");
   const note = document.getElementById("mapNote");
   const home = themeOf(cur);
-  note.hidden = inTheme(cur);
+  const mHint = document.getElementById("mapaBuscaDica");
+  if (mTerms.length) {
+    const n = OLD.length + NEW.length, total = Object.keys(P).filter(inQuery).length;
+    mHint.innerHTML = `${n} ${n === 1 ? "texto" : "textos"} com “${esc(mapQuery)}” em “${T.label}”.` +
+      (T.ids && total > n ? ` <button class="tbtn" type="button" data-theme="todos">Ver os ${total} em Todos</button>` : "");
+  } else mHint.textContent = "Mostra no mapa só os textos com essa palavra, dentro do tema escolhido.";
+  note.hidden = inTheme(cur) || mTerms.length > 0;
   if (!inTheme(cur)) note.innerHTML = `<span>${P[cur].ref}, que você está lendo, não aparece em “${T.label}”.</span>
     <button class="tbtn" type="button" data-theme="${home ? home.id : "todos"}">Mostrar ${home ? home.label : "Todos"}</button>`;
   document.getElementById("progress").textContent = `Você já leu ${visited.size} de ${Object.keys(P).length} textos.`;
@@ -1516,21 +1552,42 @@ function render() {
   document.getElementById("inicio").disabled = cur === START;
 }
 
-function renderEpoca() {
-  const item = e => `
-    <details class="ep" id="ep-${e.key}">
-      <summary>${e.q}</summary>
+function renderEpoca(which) {
+  const item = (e, terms, open) => {
+    const hl = t => terms.length ? highlight(t, terms) : t;
+    return `
+    <details class="ep" id="ep-${e.key}"${open ? " open" : ""}>
+      <summary><span>${hl(e.q)}</span></summary>
       <div class="ep-body">
-        ${e.body.map(p => `<p>${p}</p>`).join("")}
-        ${e.resumo ? `<p class="resumo"><b>Em resumo:</b> ${e.resumo}</p>` : ""}
-        ${e.source ? `<p class="src"><b>Fonte fora da Bíblia:</b> ${e.source}</p>` : ""}
-        ${e.verse ? `<blockquote class="verse"><p>${e.verse.text}</p><cite>${e.verse.ref}</cite></blockquote>` : ""}
+        ${e.body.map(p => `<p>${hl(p)}</p>`).join("")}
+        ${e.resumo ? `<p class="resumo"><b>Em resumo:</b> ${hl(e.resumo)}</p>` : ""}
+        ${e.source ? `<p class="src"><b>Fonte fora da Bíblia:</b> ${hl(e.source)}</p>` : ""}
+        ${e.verse ? `<blockquote class="verse"><p>${hl(e.verse.text)}</p><cite>${e.verse.ref}</cite></blockquote>` : ""}
         ${canSpeak ? `<div class="actions"><button class="btn" type="button" data-speak="${e.key}" data-label="▶ Ouvir a explicação">▶ Ouvir a explicação</button></div>` : ""}
         ${e.go.length ? `<div class="ep-links"><span>Veja nos textos:</span>${e.go.map(id => `<button class="chip ${P[id].t}" type="button" data-go="${id}">${P[id].short} · ${P[id].title}</button>`).join("")}</div>` : ""}
       </div>
     </details>`;
-  document.getElementById("epList").innerHTML = EP.filter(e => e.group !== "fontes").map(item).join("");
-  document.getElementById("fontesList").innerHTML = EP.filter(e => e.group === "fontes").map(item).join("");
+  };
+  const groups = { epoca: ["epList", "epocaBusca", e => e.group !== "fontes", "explicação", "explicações"],
+                   fontes: ["fontesList", "fontesBusca", e => e.group === "fontes", "resposta", "respostas"] };
+  (which ? [which] : Object.keys(groups)).forEach(g => {
+    const [listId, inputId, inGroup, um, varios] = groups[g];
+    const terms = termsOf(epQuery[g]);
+    const all = EP.filter(inGroup);
+    const hits = all.filter(e => {
+      const hay = norm([e.q, ...e.body, e.resumo || "", e.source || "", e.verse ? e.verse.text + " " + e.verse.ref : ""].join(" "));
+      return terms.every(t => hay.includes(t));
+    });
+    // Com busca ativa e poucas respostas, elas já abrem; com muitas, ficam fechadas com a palavra marcada no título.
+    const openAll = terms.length && hits.length <= 3;
+    document.getElementById(listId).innerHTML = hits.length
+      ? hits.map(e => item(e, terms, openAll)).join("")
+      : `<p class="results-head">Nada encontrado com “${esc(epQuery[g])}” nesta parte. Tente outra palavra, ou procure nos textos bíblicos.</p>`;
+    const hint = document.getElementById(inputId + "Dica");
+    hint.textContent = terms.length
+      ? `${hits.length} de ${all.length} ${all.length === 1 ? um : varios} com “${epQuery[g]}”.`
+      : (g === "epoca" ? "Procura só nas explicações desta parte." : "Procura só nas explicações e fontes desta parte.");
+  });
 }
 
 document.addEventListener("click", e => {
@@ -1599,7 +1656,7 @@ const searchIndex = Object.keys(P).map(id => {
 });
 function searchTexts(q) {
   const terms = norm(q).split(/\s+/).filter(t => t.length > 1 || /\d/.test(t));
-  if (!terms.length) return { terms, hits: [], eps: [], themes: [] };
+  if (!terms.length) return { terms, hits: [] };
   const whole = norm(q).trim();
   const order = [...ORDER_OLD, ...ORDER_NEW];
   const hits = searchIndex.map(e => {
@@ -1609,19 +1666,17 @@ function searchTexts(q) {
     terms.forEach(t => { if (e.title.includes(t)) score += 8; if (e.text.includes(t)) score += 3 + e.text.split(t).length - 1; if (e.ref.includes(t)) score += 3; if (e.simple.includes(t)) score += 1; });
     return { id: e.id, score };
   }).filter(Boolean).sort((a, b) => b.score - a.score || order.indexOf(a.id) - order.indexOf(b.id));
-  const eps = EP.filter(e => { const all = norm(e.q + " " + e.body.join(" ") + " " + (e.resumo || "")); return terms.every(t => all.includes(t)); });
-  const themes = THEMES.filter(t => t.ids && terms.every(w => norm(t.label).includes(w)));
-  return { terms, hits, eps, themes };
+  return { terms, hits };
 }
 const RES_LIMIT = 10;
 let resShown = RES_LIMIT;
 function renderSearch() {
   const q = document.getElementById("busca").value;
   const box = document.getElementById("resultados");
-  document.getElementById("limpar").hidden = !q;
+
   if (!q.trim()) { box.innerHTML = ""; return; }
-  const { terms, hits, eps, themes } = searchTexts(q);
-  if (!hits.length && !eps.length) { box.innerHTML = `<p class="results-head">Nada encontrado para “${esc(q)}”. Tente outra palavra, sem acento ou só o começo dela.</p>`; return; }
+  const { terms, hits } = searchTexts(q);
+  if (!hits.length) { box.innerHTML = `<p class="results-head">Nenhum versículo com “${esc(q)}”. Tente outra palavra, ou só o começo dela. Para costumes e fontes, use a busca de “Como era na época” ou “Fora da Bíblia”.</p>`; return; }
   const card = ({ id }) => {
     const n = P[id];
     const nb = neighborsOf(id);
@@ -1633,33 +1688,42 @@ function renderSearch() {
       <div class="actions"><button class="btn" type="button" data-go="${id}">Ler este texto →</button></div>
     </article>`;
   };
-  const extra = [];
-  if (themes.length) extra.push(`<div class="res-ep"><span>No mapa:</span>${themes.map(t => `<button class="chip" type="button" data-theme-go="${t.id}">Tema “${t.label}” · ${t.ids.length} textos</button>`).join("")}</div>`);
-  if (eps.length) extra.push(`<div class="res-ep"><span>Explicações:</span>${eps.map(e => `<button class="chip${e.group === "fontes" ? " src-chip" : ""}" type="button" data-ctx="${e.key}">${highlight(e.q, terms)}</button>`).join("")}</div>`);
-  box.innerHTML = `<p class="results-head">${hits.length ? `${hits.length} ${hits.length === 1 ? "texto encontrado" : "textos encontrados"}` : "Nenhum texto bíblico, mas há explicações"} para “${esc(q)}”.</p>
-    ${extra.join("")}
+  box.innerHTML = `<p class="results-head">${hits.length} ${hits.length === 1 ? "versículo encontrado" : "versículos encontrados"} com “${esc(q)}”.</p>
     ${hits.slice(0, resShown).map(card).join("")}
     ${hits.length > resShown ? `<button class="btn" type="button" id="maisRes">Mostrar mais ${Math.min(RES_LIMIT, hits.length - resShown)} de ${hits.length - resShown} restantes</button>` : ""}`;
 }
 let searchTimer = null;
 document.getElementById("busca").addEventListener("input", () => { clearTimeout(searchTimer); resShown = RES_LIMIT; searchTimer = setTimeout(renderSearch, 150); });
-document.getElementById("busca").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; renderSearch(); } });
 document.getElementById("busca").addEventListener("focus", renderSearch);
-document.getElementById("limpar").addEventListener("click", () => { const i = document.getElementById("busca"); i.value = ""; renderSearch(); i.focus(); });
 document.getElementById("resultados").addEventListener("click", e => {
   if (e.target.closest("#maisRes")) { resShown += RES_LIMIT; renderSearch(); return; }
-  const tg = e.target.closest("[data-theme-go]");
-  if (tg) {
-    theme = tg.dataset.themeGo; save("ecos-tema", theme);
-    if (view !== "texto") { showView("texto"); setHash(cur); }
-    renderFull();
-    document.getElementById("resultados").innerHTML = "";
-    document.getElementById("mapa").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
-    return;
-  }
   // Ao escolher um resultado, a lista fecha (a palavra continua na caixa; tocar nela mostra de novo).
-  if (e.target.closest("[data-go], [data-ctx]")) setTimeout(() => { document.getElementById("resultados").innerHTML = ""; }, 0);
+  if (e.target.closest("[data-go]")) setTimeout(() => { document.getElementById("resultados").innerHTML = ""; }, 0);
 });
+
+/* Cada tela tem a sua busca: Época e Fora da Bíblia filtram as próprias perguntas; o mapa filtra as próprias bolinhas. */
+const epQuery = { epoca: "", fontes: "" };
+let mapQuery = "";
+const termsOf = q => norm(q).split(/\s+/).filter(t => t.length > 1 || /\d/.test(t));
+const SEARCHES = {
+  busca: () => renderSearch(),
+  epocaBusca: v => { epQuery.epoca = v; renderEpoca("epoca"); },
+  fontesBusca: v => { epQuery.fontes = v; renderEpoca("fontes"); },
+  mapaBusca: v => { mapQuery = v; renderFull(); }
+};
+for (const id in SEARCHES) {
+  const input = document.getElementById(id);
+  let timer = null;
+  const run = () => { document.querySelector(`[data-clear="${id}"]`).hidden = !input.value; SEARCHES[id](input.value); };
+  input.addEventListener("input", () => { clearTimeout(timer); if (id === "busca") resShown = RES_LIMIT; timer = setTimeout(run, 150); });
+  input.addEventListener("keydown", e => { if (e.key === "Escape") { input.value = ""; run(); } });
+  document.querySelector(`[data-clear="${id}"]`).addEventListener("click", () => { input.value = ""; run(); input.focus(); });
+}
+function clearSearch(id) {
+  const input = document.getElementById(id);
+  if (!input.value) return;
+  input.value = ""; document.querySelector(`[data-clear="${id}"]`).hidden = true; SEARCHES[id]("");
+}
 
 if (!SCALES.includes(scale)) scale = 1;
 applyScale();
