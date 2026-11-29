@@ -1443,8 +1443,8 @@ const stack = [];
 const path = [cur];
 let view = "texto";
 // O mapa abre no tema escolhido da última vez ou, na primeira visita, no tema do texto atual.
-let theme = load("ecos-tema", null);
-if (!THEMES.some(t => t.id === theme)) theme = (themeOf(cur) || THEMES[0]).id;
+// O mapa sempre abre com todos os textos; o tema é escolhido depois, ali mesmo.
+let theme = "todos";
 visited.add(cur);
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1469,7 +1469,7 @@ function showView(v) {
 }
 // v é "epoca" ou "fontes"; quando vem uma pergunta, a tela certa sai do grupo dela.
 function openPanel(v, key) {
-  if (v === "mapa") { if (view !== "mapa") showView("mapa"); window.scrollTo({ top: 0 }); setHash("mapa"); renderFull(); return; }
+  if (v === "mapa") { if (view !== "mapa") { theme = "todos"; clearSearch("mapaBusca"); showView("mapa"); } window.scrollTo({ top: 0 }); setHash("mapa"); renderFull(); return; }
   if (key && EPK[key]) v = EPK[key].group === "fontes" ? "fontes" : "epoca";
   if (view !== v) { showView(v); window.scrollTo({ top: 0 }); }
   if (key && !document.getElementById("ep-" + key)) clearSearch(v === "fontes" ? "fontesBusca" : "epocaBusca");
@@ -1682,7 +1682,7 @@ function renderFull() {
   });
   for (const id in at) {
     const [x, y] = at[id];
-    pill(svg, id, x, y, { kw: true, center: id === cur, check: id !== cur && visited.has(id), faded: id !== cur && !adj[cur].has(id) && !visited.has(id) });
+    pill(svg, id, x, y, { kw: true, center: id === cur, check: id !== cur && visited.has(id) });
   }
   box.replaceChildren(svg);
   document.getElementById("themes").innerHTML = THEMES.map(t =>
@@ -1747,7 +1747,7 @@ function renderEpoca(which) {
 
 document.addEventListener("click", e => {
   const th = e.target.closest("[data-theme]");
-  if (th) { theme = th.dataset.theme; save("ecos-tema", theme); renderFull(); return; }
+  if (th) { theme = th.dataset.theme; renderFull(); return; }
   const s = e.target.closest("[data-speak]");
   if (s) { speakText(epSpeech(s.dataset.speak), s); return; }
   const c = e.target.closest("[data-ctx]");
