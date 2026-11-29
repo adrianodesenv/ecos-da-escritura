@@ -147,6 +147,8 @@ svg text { font-family: var(--ui); }
 .node text { fill: var(--ink); font-size: 13px; font-weight: 700; }
 .node.center rect { fill: var(--ink); stroke: var(--ink); }
 .node.center text { fill: var(--paper); font-size: 15px; }
+.node text.kw { font-size: 11.5px; font-weight: 400; fill: var(--muted); }
+.node.center text.kw { fill: var(--paper); font-size: 11.5px; opacity: .85; }
 .node:hover rect, .node:focus-visible rect { stroke-width: 4; }
 .node:focus { outline: none; }
 .node.faded { opacity: .55; }
@@ -174,6 +176,7 @@ footer p { margin: 0; max-width: 65ch; }
 .ep-head { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .ep-head .search { align-self: stretch; }
 .ep-list { display: flex; flex-direction: column; gap: 12px; }
+#irMapa[aria-pressed="true"] { background: var(--new); border-color: var(--new); color: var(--card); }
 .btn.srcbtn { background: var(--card); border-color: var(--old); border-style: dashed; }
 .btn.srcbtn[aria-pressed="true"] { background: var(--old); color: var(--card); border-style: solid; }
 .label-short { display: none; }
@@ -214,7 +217,7 @@ footer p { margin: 0; max-width: 65ch; }
 
 /* Busca */
 .search { display: flex; flex-direction: column; gap: 8px; }
-#mapa .search { margin: 0 0 12px; }
+#vMapa .search { margin: 0 0 12px; }
 .search label { font: 700 1.15rem/1.3 var(--display); }
 .search-row { display: flex; gap: 8px; }
 .search input {
@@ -257,7 +260,7 @@ footer p { margin: 0; max-width: 65ch; }
   <nav class="bar" aria-label="Comandos">
     <button class="btn big" id="voltar" type="button">← Voltar</button>
     <button class="btn" id="inicio" type="button">Início</button>
-    <button class="btn" id="irMapa" type="button">Mapa<span class="label-long">&nbsp;completo</span></button>
+    <button class="btn" id="irMapa" type="button" aria-pressed="false">Mapa<span class="label-long">&nbsp;completo</span></button>
     <button class="btn ctxbtn" id="epocaBtn" type="button" aria-pressed="false"><span class="label-long">Como era na época</span><span class="label-short">Época</span></button>
     <button class="btn srcbtn" id="fontesBtn" type="button" aria-pressed="false">Fora da Bíblia</button>
     <span class="spacer"></span>
@@ -298,9 +301,15 @@ footer p { margin: 0; max-width: 65ch; }
     <ul class="conns" id="conns"></ul>
   </section>
 
-  <section aria-labelledby="h-mapa" id="mapa">
-    <h2 id="h-mapa">Mapa de todas as conexões</h2>
-    <p class="hint">À esquerda, textos escritos antes de Jesus. À direita, textos escritos depois. Cada linha é uma ponte entre eles. Escolha um tema para ver só os textos daquele assunto. <span class="progress" id="progress"></span></p>
+  </main>
+
+  <section class="stack" aria-labelledby="h-mapa" id="vMapa" hidden>
+    <div class="ep-head">
+      <span class="tag new">Todos os textos</span>
+      <h2 class="ref" id="h-mapa">Mapa de todas as conexões</h2>
+      <button class="btn" type="button" data-view="texto">← Voltar aos textos</button>
+    </div>
+    <p class="hint" style="margin:0">À esquerda, textos escritos antes de Jesus. À direita, textos escritos depois. Cada linha é uma ponte entre eles. Escolha um tema para ver só os textos daquele assunto. <span class="progress" id="progress"></span></p>
     <div class="themes" id="themes" role="group" aria-label="Escolher o tema do mapa"></div>
     <div class="search" role="search" aria-label="Procurar no mapa">
       <label for="mapaBusca">Procurar no mapa</label>
@@ -318,7 +327,6 @@ footer p { margin: 0; max-width: 65ch; }
       <span>✓ = você já leu</span>
     </div>
   </section>
-  </main>
 
   <section class="stack" id="vEpoca" hidden aria-labelledby="h-epoca">
     <div class="ep-head">
@@ -796,6 +804,152 @@ const P = {
   gl5: { ref: "Gálatas 5:22-23", short: "Gálatas 5:22", t: "new", title: "O fruto do Espírito",
     text: "Mas [o fruto do Espírito|jo15] é: amor, gozo, paz, longanimidade, benignidade, bondade, fé, mansidão, temperança. Contra estas coisas não há lei.",
     simple: "Paulo explica que fruto é esse que a videira produz nos galhos: amor, alegria, paz, paciência, bondade. Longanimidade é paciência longa, e temperança é saber se controlar. Não é coisa que se fabrica à força: cresce em quem está ligado a Jesus." }
+};
+/* Palavras-chave de cada texto: aparecem no balão do mapa, como prévia. */
+const KW = {
+  "gn3": "serpente · calcanhar",
+  "gn14": "pão e vinho · dízimo",
+  "gn22": "Isaque · cordeiro",
+  "gn49": "cetro · jumentinho",
+  "ex12": "sangue · hissopo",
+  "ex16": "maná · pão do céu",
+  "ex40": "nuvem · glória",
+  "lv13": "lepra · fora do arraial",
+  "lv19": "próximo · amor",
+  "lv23": "primícias · colheita",
+  "nm21": "serpente · haste",
+  "nm24": "estrela · cetro",
+  "dt6": "Shemá · coração",
+  "dt18": "profeta · Moisés",
+  "dt21": "madeiro · maldito",
+  "2sm7": "trono · para sempre",
+  "2sm12": "ovelhinha · tu és",
+  "1rs17": "viúva · menino vive",
+  "2rs4": "vinte pães · sobrou",
+  "2rs5": "Jordão · sete vezes",
+  "jb9": "ondas · céus",
+  "jb19": "Redentor · verei a Deus",
+  "sl16": "túmulo · vida",
+  "sl22a": "desamparo · zombaria",
+  "sl22b": "mãos e pés · sortes",
+  "sl22c": "irmãos · ele o fez",
+  "sl23": "pastor · águas",
+  "sl31": "mãos · espírito",
+  "sl34": "justo · ossos",
+  "sl41": "amigo · pão",
+  "sl51": "perdão · coração",
+  "sl69": "sede · vinagre",
+  "sl80": "vinha · Egito",
+  "sl103": "pai · compaixão",
+  "sl107": "tormenta · porto",
+  "sl110": "à direita · sacerdote",
+  "sl118": "pedra · Hosana",
+  "is5": "vinha · uvas bravas",
+  "is6": "ouvir · entender",
+  "is7": "virgem · Emanuel",
+  "is9": "menino · Príncipe da Paz",
+  "is25": "morte · lágrimas",
+  "is35": "cegos · coxos",
+  "is40": "deserto · caminho",
+  "is49": "luz · nações",
+  "is50": "cuspe · rosto firme",
+  "is53": "feridas · cordeiro",
+  "is53b": "sepultura · intercessão",
+  "is55": "chuva · semente",
+  "is61": "Espírito · liberdade",
+  "jr2": "vide · degenerada",
+  "jr31": "Ramá · choro",
+  "jr31b": "aliança · coração",
+  "ez15": "madeira · fogo",
+  "ez17": "broto · cedro",
+  "ez34": "ovelhas · pastor",
+  "os6": "terceiro dia · ferida",
+  "os11": "Egito · filho",
+  "os13": "morte · resgate",
+  "am8": "meio-dia · trevas",
+  "am9": "vinho · fartura",
+  "jn1": "peixe · três dias",
+  "mq5": "Belém · governante",
+  "zc9": "rei · jumento",
+  "zc11": "30 moedas · oleiro",
+  "zc12": "traspassado · pranto",
+  "zc13": "espada · ovelhas",
+  "ml3": "mensageiro · templo",
+  "ml4": "Elias · sol da justiça",
+  "mt1": "Emanuel · salvação",
+  "mt2a": "magos · estrela",
+  "mt2b": "Egito · sonho",
+  "mt2c": "Herodes · Raquel",
+  "mt11": "João · sinais",
+  "mt12": "Jonas · três dias",
+  "mt13a": "sementes · terra boa",
+  "mt13b": "mostarda · aves",
+  "mt14": "mar · Eu sou",
+  "mt17": "Elias · João Batista",
+  "mt21": "jumentinho · Hosana",
+  "mt21b": "vinha · pedra",
+  "mt22": "Davi · Senhor",
+  "mt25": "ovelhas · pequeninos",
+  "mt26": "pastor · fuga",
+  "mt27e": "Judas · 30 moedas",
+  "mt27g": "Pilatos · silêncio",
+  "mt27f": "espinhos · cuspe",
+  "mt27c": "Gólgota · fel",
+  "mt27": "trevas · Eli, Eli",
+  "mt27h": "Elias · socorro",
+  "mt27b": "zombaria · cabeça",
+  "mt27d": "José · sepulcro novo",
+  "mt28": "túmulo vazio · anjo",
+  "mc1b": "mensageiro · deserto",
+  "mc1": "leproso · toque",
+  "mc4": "tempestade · vento",
+  "mc15": "ladrões · malfeitores",
+  "lc1a": "Elias · João",
+  "lc1": "Maria · trono",
+  "lc1b": "sol · caminho da paz",
+  "lc2a": "Belém · manjedoura",
+  "lc2b": "pastores · anjos",
+  "lc2c": "Simeão · luz",
+  "lc4a": "Isaías · hoje",
+  "lc4b": "viúva · Naamã",
+  "lc7": "viúva · levanta-te",
+  "lc10": "samaritano · próximo",
+  "lc15a": "ovelha · festa",
+  "lc15b": "filho · abraço",
+  "lc18": "publicano · perdão",
+  "lc22": "pão · cálice",
+  "lc23b": "perdão · ladrões",
+  "lc23": "véu · espírito",
+  "lc24": "Emaús · profetas",
+  "jo1b": "Verbo · tenda",
+  "jo1": "Cordeiro · pecado",
+  "jo2b": "vinho · Caná",
+  "jo2": "templo · três dias",
+  "jo3": "serpente · vida eterna",
+  "jo6": "pães · peixes",
+  "jo9": "cego · lodo",
+  "jo10": "pastor · ovelhas",
+  "jo11": "Lázaro · ressurreição",
+  "jo13": "pés · toalha",
+  "jo13b": "Judas · bocado",
+  "jo15": "videira · fruto",
+  "jo19a": "túnica · sortes",
+  "jo19b": "sede · hissopo",
+  "jo19c": "consumado · espírito",
+  "jo19d": "lança · ossos",
+  "jo20": "Tomé · cravos",
+  "at2": "Pedro · testemunhas",
+  "at8": "Filipe · Isaías",
+  "1co15a": "Escrituras · 3º dia",
+  "1co15b": "vitória · aguilhão",
+  "gl3": "maldição · madeiro",
+  "gl4": "mulher · adoção",
+  "gl5": "amor · paz",
+  "hb2": "irmãos · louvor",
+  "hb7": "justiça · paz",
+  "hb7b": "sacerdote · eterno",
+  "hb10": "véu · caminho",
+  "1pe2": "madeiro · feridas"
 };
 // Ligações sem frase marcada: mesmo momento da história ou mesmo tema.
 const REL = [
@@ -1313,6 +1467,10 @@ function showView(v) {
   document.getElementById("vTexto").hidden = v !== "texto";
   document.getElementById("vEpoca").hidden = v !== "epoca";
   document.getElementById("vFontes").hidden = v !== "fontes";
+  document.getElementById("vMapa").hidden = v !== "mapa";
+  document.getElementById("irMapa").setAttribute("aria-pressed", String(v === "mapa"));
+  // Fora da tela dos textos, a apresentação do topo some: cada tela começa pelo próprio título.
+  document.querySelector("header").hidden = v !== "texto";
   document.getElementById("epocaBtn").setAttribute("aria-pressed", String(v === "epoca"));
   document.getElementById("fontesBtn").setAttribute("aria-pressed", String(v === "fontes"));
   document.getElementById("voltar").disabled = v === "texto" && !stack.length;
@@ -1320,6 +1478,7 @@ function showView(v) {
 }
 // v é "epoca" ou "fontes"; quando vem uma pergunta, a tela certa sai do grupo dela.
 function openPanel(v, key) {
+  if (v === "mapa") { if (view !== "mapa") showView("mapa"); window.scrollTo({ top: 0 }); setHash("mapa"); renderFull(); return; }
   if (key && EPK[key]) v = EPK[key].group === "fontes" ? "fontes" : "epoca";
   if (view !== v) { showView(v); window.scrollTo({ top: 0 }); }
   if (key && !document.getElementById("ep-" + key)) clearSearch(v === "fontes" ? "fontesBusca" : "epocaBusca");
@@ -1331,7 +1490,7 @@ function openPanel(v, key) {
   } else setHash(v);
 }
 function panelFromHash(h) {
-  const m = h.match(/^(epoca|fontes)(?:-(.+))?$/);
+  const m = h.match(/^(epoca|fontes|mapa)(?:-(.+))?$/);
   if (m) openPanel(m[1], m[2] || null);
   return !!m;
 }
@@ -1448,14 +1607,22 @@ function svgEl(tag, attrs, parent) {
 function pillSize(id, opts = {}) {
   const label = (opts.check ? "✓ " : "") + P[id].short;
   const fs = opts.center ? 15 : 13;
+  if (opts.kw) {
+    const kw = KW[id] || "";
+    return { label, kw, fs: 13, w: Math.max(label.length * 13 * 0.56, kw.length * 11.5 * 0.5) + 26, h: 48 };
+  }
   return { label, fs, w: Math.max(70, label.length * fs * 0.56 + 26), h: opts.center ? 42 : 34 };
 }
 function pill(svg, id, cx, cy, opts = {}) {
-  const { label, fs, w, h } = pillSize(id, opts);
-  const g = svgEl("g", { class: `node ${P[id].t}${opts.center ? " center" : ""}${opts.faded ? " faded" : ""}`, tabindex: "0", role: "link", "aria-label": `${P[id].ref}, ${P[id].title}` }, svg);
-  svgEl("rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: h / 2 }, g);
-  const t = svgEl("text", { x: cx, y: cy + fs * 0.36, "text-anchor": "middle" }, g);
-  t.textContent = label;
+  const { label, kw, fs, w, h } = pillSize(id, opts);
+  const g = svgEl("g", { class: `node ${P[id].t}${opts.center ? " center" : ""}${opts.faded ? " faded" : ""}`, tabindex: "0", role: "link", "aria-label": `${P[id].ref}, ${P[id].title}${kw ? ". Palavras-chave: " + kw : ""}` }, svg);
+  svgEl("rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: opts.kw ? 16 : h / 2 }, g);
+  if (opts.kw) {
+    svgEl("text", { x: cx, y: cy - 4, "text-anchor": "middle" }, g).textContent = label;
+    svgEl("text", { x: cx, y: cy + 13, "text-anchor": "middle", class: "kw" }, g).textContent = kw;
+  } else {
+    svgEl("text", { x: cx, y: cy + fs * 0.36, "text-anchor": "middle" }, g).textContent = label;
+  }
   if (!opts.center) {
     g.addEventListener("click", () => go(id));
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(id); } });
@@ -1491,7 +1658,7 @@ function renderEgo() {
 
 function renderFull() {
   const box = document.getElementById("full");
-  const W = 440, rowH = 40, top = 44;
+  const W = 460, rowH = 56, top = 44;
   const T = THEMES.find(t => t.id === theme);
   const inTheme = id => !T.ids || T.ids.includes(id);
   const mTerms = termsOf(mapQuery);
@@ -1500,7 +1667,7 @@ function renderFull() {
   const OLD = ORDER_OLD.filter(show), NEW = ORDER_NEW.filter(show);
   const rows = Math.max(OLD.length, NEW.length, 1);
   const H = top + rows * rowH + 10;
-  const xOld = 92, xNew = 348, half = 82;
+  const xOld = 100, xNew = 360, half = 86;
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Mapa com todos os textos e suas ligações" });
   svgEl("text", { x: xOld, y: 22, "text-anchor": "middle", class: "colhead" }, svg).textContent = "ANTES DE JESUS";
   svgEl("text", { x: xNew, y: 22, "text-anchor": "middle", class: "colhead" }, svg).textContent = "DEPOIS DE JESUS";
@@ -1527,7 +1694,7 @@ function renderFull() {
   });
   for (const id in at) {
     const [x, y] = at[id];
-    pill(svg, id, x, y, { center: id === cur, check: id !== cur && visited.has(id), faded: id !== cur && !adj[cur].has(id) && !visited.has(id) });
+    pill(svg, id, x, y, { kw: true, center: id === cur, check: id !== cur && visited.has(id), faded: id !== cur && !adj[cur].has(id) && !visited.has(id) });
   }
   box.replaceChildren(svg);
   document.getElementById("themes").innerHTML = THEMES.map(t =>
@@ -1606,10 +1773,7 @@ document.getElementById("epocaBtn").addEventListener("click", () => { if (view =
 document.getElementById("fontesBtn").addEventListener("click", () => { if (view === "fontes") back(); else openPanel("fontes", null); });
 document.getElementById("voltar").addEventListener("click", back);
 document.getElementById("inicio").addEventListener("click", () => go(START));
-document.getElementById("irMapa").addEventListener("click", () => {
-  if (view !== "texto") { showView("texto"); setHash(cur); }
-  document.getElementById("mapa").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
-});
+document.getElementById("irMapa").addEventListener("click", () => { if (view === "mapa") back(); else openPanel("mapa", null); });
 function applyScale() {
   document.documentElement.style.setProperty("--scale", scale);
   document.getElementById("menor").disabled = scale <= SCALES[0];
