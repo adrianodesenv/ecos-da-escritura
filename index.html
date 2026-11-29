@@ -79,14 +79,7 @@ header { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 h1 { font: 700 2.3rem/1.1 var(--display); margin: 0; text-wrap: balance; }
 .lead { margin: 0; font-size: 1.1rem; color: var(--muted); max-width: 60ch; }
 .lead mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 4px; font-weight: 700; }
-.steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-.steps li { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
-.steps b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: .95rem; }
 
-/* Caminho percorrido */
-.trail { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .95rem; color: var(--muted); }
-.trail button { font: inherit; color: var(--ink); background: none; border: 0; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.trail .here { color: var(--ink); font-weight: 700; padding: 6px 4px; }
 
 /* Cartão do texto */
 .card {
@@ -109,6 +102,8 @@ h1 { font: 700 2.3rem/1.1 var(--display); margin: 0; text-wrap: balance; }
 .elo:hover { background: var(--mark-hover); }
 .elo .seta { font-family: var(--ui); text-decoration: none; display: inline-block; margin-left: 4px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.back-card { align-self: flex-start; height: auto; min-height: 56px; padding: 8px 16px; text-align: left; line-height: 1.3; border-color: var(--focus); }
+.back-card small { display: block; font-weight: 400; color: var(--muted); font-size: .85rem; }
 .simple { background: var(--paper); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
 .simple h3 { margin: 0; font-size: .85rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .simple p { margin: 0; font-size: 1.12rem; max-width: 62ch; }
@@ -275,11 +270,6 @@ footer p { margin: 0; max-width: 65ch; }
   <header>
     <h1>Ecos da Escritura</h1>
     <p class="lead">Frases da Bíblia que conversam entre si. Toque nas frases <mark>marcadas em amarelo</mark> para ir até o outro texto onde elas aparecem. No botão “Como era na época” você entende os costumes daquele tempo, e em “Fora da Bíblia” vê o que outros escritos antigos contam.</p>
-    <ol class="steps">
-      <li><b>1</b><span>Leia o texto do cartão.</span></li>
-      <li><b>2</b><span>Toque numa frase amarela.</span></li>
-      <li><b>3</b><span>Veja onde ela aparece em outra parte da Bíblia. Para voltar, toque em “Voltar”.</span></li>
-    </ol>
   </header>
 
   <main class="stack" id="vTexto">
@@ -292,7 +282,6 @@ footer p { margin: 0; max-width: 65ch; }
     <p class="search-hint" id="buscaDica">Procura só nos versículos. Digite uma palavra, um nome ou um capítulo. Não precisa de acento.</p>
     <div class="results" id="resultados" aria-live="polite"></div>
   </div>
-  <div class="trail" id="trail" aria-label="Seu caminho"></div>
 
   <article class="card" id="card" aria-live="polite"></article>
 
@@ -1560,7 +1549,11 @@ function renderCard() {
       ${n.prev ? `<button class="btn" type="button" data-go="${n.prev}">← Parte anterior deste texto</button>` : ""}
       ${n.next ? `<button class="btn" type="button" data-go="${n.next}">Continuar lendo →</button>` : ""}
     </div>` : "";
+  const prev = stack[stack.length - 1];
+  const backBtn = prev ? `<button class="btn back-card" type="button" data-back aria-label="Voltar para ${P[prev].ref}, ${P[prev].title}">
+      <span aria-hidden="true">←</span><span><small>Voltar para o texto anterior</small>${P[prev].short} · ${P[prev].title}</span></button>` : "";
   document.getElementById("card").innerHTML = `
+    ${backBtn}
     <span class="tag ${n.t}">${testamento(n.t)}</span>
     <h2 class="ref">${n.ref}</h2>
     <p class="ptitle">${n.title}</p>
@@ -1571,15 +1564,6 @@ function renderCard() {
     ${psalm}`;
   const o = document.getElementById("ouvir");
   if (o) o.addEventListener("click", () => speakText(cardSpeech(), o));
-}
-
-function renderTrail() {
-  const el = document.getElementById("trail");
-  const last = path.slice(-6);
-  const items = last.map((id, i) => i === last.length - 1
-    ? `<span class="here" aria-current="page">${P[id].short}</span>`
-    : `<button type="button" data-go="${id}">${P[id].short}</button><span aria-hidden="true">›</span>`);
-  el.innerHTML = `<span>Seu caminho:</span>${path.length > 6 ? "<span>…</span>" : ""}${items.join("")}`;
 }
 
 function neighborsOf(id) {
@@ -1718,7 +1702,7 @@ function renderFull() {
 }
 
 function render() {
-  renderCard(); renderTrail(); renderConns(); renderEgo(); renderFull();
+  renderCard(); renderConns(); renderEgo(); renderFull();
   document.getElementById("voltar").disabled = !stack.length;
   document.getElementById("inicio").disabled = cur === START;
 }
@@ -1768,6 +1752,7 @@ document.addEventListener("click", e => {
   if (s) { speakText(epSpeech(s.dataset.speak), s); return; }
   const c = e.target.closest("[data-ctx]");
   if (c) { openPanel("epoca", c.dataset.ctx); return; }
+  if (e.target.closest("[data-back]")) { back(); return; }
   const v = e.target.closest("[data-view]");
   if (v) { back(); return; }
   const t = e.target.closest("[data-go]");
