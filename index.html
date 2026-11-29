@@ -1697,8 +1697,15 @@ document.getElementById("busca").addEventListener("input", () => { clearTimeout(
 document.getElementById("busca").addEventListener("focus", renderSearch);
 document.getElementById("resultados").addEventListener("click", e => {
   if (e.target.closest("#maisRes")) { resShown += RES_LIMIT; renderSearch(); return; }
-  // Ao escolher um resultado, a lista fecha (a palavra continua na caixa; tocar nela mostra de novo).
-  if (e.target.closest("[data-go]")) setTimeout(() => { document.getElementById("resultados").innerHTML = ""; }, 0);
+  // Ao escolher um resultado, a lista fecha ANTES de navegar (a palavra continua na caixa; tocar nela mostra de novo).
+  // Se fechasse depois, o cartão subiria no meio da rolagem e a tela pararia em outro lugar.
+  const t = e.target.closest("[data-go]");
+  if (t) {
+    e.stopPropagation();
+    document.getElementById("resultados").innerHTML = "";
+    document.getElementById("busca").blur();
+    go(t.dataset.go);
+  }
 });
 
 /* Cada tela tem a sua busca: Época e Fora da Bíblia filtram as próprias perguntas; o mapa filtra as próprias bolinhas. */
