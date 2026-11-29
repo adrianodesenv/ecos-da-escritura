@@ -211,6 +211,31 @@ footer p { margin: 0; max-width: 65ch; }
 .verse p { margin: 0; font-family: var(--read); font-style: italic; font-size: 1.12rem; line-height: 1.7; }
 .verse cite { font-style: normal; font-weight: 700; color: var(--muted); font-size: .95rem; }
 
+/* Busca */
+.search { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.search label { font: 700 1.15rem/1.3 var(--display); }
+.search-row { display: flex; gap: 8px; }
+.search input {
+  flex: 1; min-width: 0; min-height: 52px; padding: 0 16px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 400 1.1rem/1 var(--ui);
+}
+.search input:focus { border-color: var(--focus); outline: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search-hint { margin: 0; color: var(--muted); font-size: .95rem; }
+.results { display: flex; flex-direction: column; gap: 12px; }
+.results-head { margin: 4px 0 0; font-weight: 700; color: var(--muted); }
+.res { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.res-top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.res-ref { font: 700 1.3rem/1.2 var(--display); margin: 0; }
+.res-title { color: var(--muted); }
+.res-text { margin: 0; font-family: var(--read); font-size: 1.12rem; line-height: 1.7; max-width: 62ch; }
+.res mark, .res-ep mark { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 2px; }
+.res-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.res-links > span { font-weight: 700; color: var(--muted); margin-right: 4px; }
+.res .chip { min-height: 40px; padding: 6px 12px; font-size: .92rem; }
+.res-ep { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.res-ep > span { font-weight: 700; color: var(--muted); margin-right: 4px; }
+
 @media (max-width: 480px) {
   h1 { font-size: 1.9rem; }
   .ref { font-size: 1.65rem; }
@@ -248,6 +273,15 @@ footer p { margin: 0; max-width: 65ch; }
       <li><b>2</b><span>Toque numa frase amarela.</span></li>
       <li><b>3</b><span>Veja onde ela aparece em outra parte da Bíblia. Para voltar, toque em “Voltar”.</span></li>
     </ol>
+    <div class="search" role="search">
+      <label for="busca">Buscar nos textos</label>
+      <div class="search-row">
+        <input id="busca" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: videira, cordeiro, Elias, João 15" aria-describedby="buscaDica">
+        <button class="btn" id="limpar" type="button" hidden>Limpar</button>
+      </div>
+      <p class="search-hint" id="buscaDica">Digite uma palavra, um nome ou um capítulo. Não precisa de acento.</p>
+      <div class="results" id="resultados" aria-live="polite"></div>
+    </div>
   </header>
 
   <main class="stack" id="vTexto">
@@ -1528,6 +1562,104 @@ function applyScale() {
 function step(dir) { const i = SCALES.indexOf(scale); scale = SCALES[Math.min(SCALES.length - 1, Math.max(0, (i < 0 ? 1 : i) + dir))]; applyScale(); }
 document.getElementById("menor").addEventListener("click", () => step(-1));
 document.getElementById("maior").addEventListener("click", () => step(1));
+
+/* Busca: sem acento e sem diferença entre maiúscula e minúscula; todas as palavras digitadas precisam aparecer. */
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Normaliza guardando, para cada letra normalizada, a posição no texto original (para marcar o trecho certo).
+function normMap(s) {
+  let out = "", map = [];
+  for (let i = 0; i < s.length; i++) { const n = norm(s[i]); for (const c of n) { out += c; map.push(i); } }
+  return { out, map };
+}
+function highlight(text, terms) {
+  const { out, map } = normMap(text);
+  const marks = new Array(text.length).fill(false);
+  terms.forEach(t => { let k = out.indexOf(t); while (k >= 0) { for (let j = k; j < k + t.length; j++) marks[map[j]] = true; k = out.indexOf(t, k + 1); } });
+  let html = "", open = false;
+  for (let i = 0; i < text.length; i++) {
+    if (marks[i] && !open) { html += "<mark>"; open = true; }
+    if (!marks[i] && open) { html += "</mark>"; open = false; }
+    html += esc(text[i]);
+  }
+  return html + (open ? "</mark>" : "");
+}
+// Trecho do texto em volta da primeira palavra encontrada, para o resultado não ficar enorme.
+function snippet(text, terms, size = 240) {
+  if (text.length <= size) return text;
+  const n = norm(text);
+  const at = Math.min(...terms.map(t => { const k = n.indexOf(t); return k < 0 ? Infinity : k; }));
+  if (!isFinite(at) || at < size / 2) return text.slice(0, size).replace(/\s+\S*$/, "") + " …";
+  const start = text.indexOf(" ", at - size / 3) + 1;
+  const end = start + size;
+  return "… " + text.slice(start, end).replace(/\s+\S*$/, "") + (end < text.length ? " …" : "");
+}
+const searchIndex = Object.keys(P).map(id => {
+  const n = P[id];
+  return { id, ref: norm(n.ref + " " + n.short), title: norm(n.title), text: norm(plain(n.text)), simple: norm(n.simple) };
+});
+function searchTexts(q) {
+  const terms = norm(q).split(/\s+/).filter(t => t.length > 1 || /\d/.test(t));
+  if (!terms.length) return { terms, hits: [], eps: [], themes: [] };
+  const whole = norm(q).trim();
+  const order = [...ORDER_OLD, ...ORDER_NEW];
+  const hits = searchIndex.map(e => {
+    const all = e.ref + " " + e.title + " " + e.text + " " + e.simple;
+    if (!terms.every(t => all.includes(t))) return null;
+    let score = e.ref.includes(whole) ? 20 : 0;
+    terms.forEach(t => { if (e.title.includes(t)) score += 8; if (e.text.includes(t)) score += 3 + e.text.split(t).length - 1; if (e.ref.includes(t)) score += 3; if (e.simple.includes(t)) score += 1; });
+    return { id: e.id, score };
+  }).filter(Boolean).sort((a, b) => b.score - a.score || order.indexOf(a.id) - order.indexOf(b.id));
+  const eps = EP.filter(e => { const all = norm(e.q + " " + e.body.join(" ") + " " + (e.resumo || "")); return terms.every(t => all.includes(t)); });
+  const themes = THEMES.filter(t => t.ids && terms.every(w => norm(t.label).includes(w)));
+  return { terms, hits, eps, themes };
+}
+const RES_LIMIT = 10;
+let resShown = RES_LIMIT;
+function renderSearch() {
+  const q = document.getElementById("busca").value;
+  const box = document.getElementById("resultados");
+  document.getElementById("limpar").hidden = !q;
+  if (!q.trim()) { box.innerHTML = ""; return; }
+  const { terms, hits, eps, themes } = searchTexts(q);
+  if (!hits.length && !eps.length) { box.innerHTML = `<p class="results-head">Nada encontrado para “${esc(q)}”. Tente outra palavra, sem acento ou só o começo dela.</p>`; return; }
+  const card = ({ id }) => {
+    const n = P[id];
+    const nb = neighborsOf(id);
+    return `<article class="res">
+      <div class="res-top"><span class="tag ${n.t}">${n.t === "old" ? "Antes de Jesus" : "Depois de Jesus"}</span></div>
+      <div class="res-top"><h3 class="res-ref">${highlight(n.ref, terms)}</h3><span class="res-title">${highlight(n.title, terms)}</span></div>
+      <p class="res-text">${highlight(snippet(plain(n.text), terms), terms)}</p>
+      ${nb.length ? `<div class="res-links"><span>Liga com:</span>${nb.map(o => `<button class="chip ${P[o].t}" type="button" data-go="${o}">${P[o].short} · ${P[o].title}</button>`).join("")}</div>` : ""}
+      <div class="actions"><button class="btn" type="button" data-go="${id}">Ler este texto →</button></div>
+    </article>`;
+  };
+  const extra = [];
+  if (themes.length) extra.push(`<div class="res-ep"><span>No mapa:</span>${themes.map(t => `<button class="chip" type="button" data-theme-go="${t.id}">Tema “${t.label}” · ${t.ids.length} textos</button>`).join("")}</div>`);
+  if (eps.length) extra.push(`<div class="res-ep"><span>Explicações:</span>${eps.map(e => `<button class="chip${e.group === "fontes" ? " src-chip" : ""}" type="button" data-ctx="${e.key}">${highlight(e.q, terms)}</button>`).join("")}</div>`);
+  box.innerHTML = `<p class="results-head">${hits.length ? `${hits.length} ${hits.length === 1 ? "texto encontrado" : "textos encontrados"}` : "Nenhum texto bíblico, mas há explicações"} para “${esc(q)}”.</p>
+    ${extra.join("")}
+    ${hits.slice(0, resShown).map(card).join("")}
+    ${hits.length > resShown ? `<button class="btn" type="button" id="maisRes">Mostrar mais ${Math.min(RES_LIMIT, hits.length - resShown)} de ${hits.length - resShown} restantes</button>` : ""}`;
+}
+let searchTimer = null;
+document.getElementById("busca").addEventListener("input", () => { clearTimeout(searchTimer); resShown = RES_LIMIT; searchTimer = setTimeout(renderSearch, 150); });
+document.getElementById("busca").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; renderSearch(); } });
+document.getElementById("busca").addEventListener("focus", renderSearch);
+document.getElementById("limpar").addEventListener("click", () => { const i = document.getElementById("busca"); i.value = ""; renderSearch(); i.focus(); });
+document.getElementById("resultados").addEventListener("click", e => {
+  if (e.target.closest("#maisRes")) { resShown += RES_LIMIT; renderSearch(); return; }
+  const tg = e.target.closest("[data-theme-go]");
+  if (tg) {
+    theme = tg.dataset.themeGo; save("ecos-tema", theme);
+    if (view !== "texto") { showView("texto"); setHash(cur); }
+    renderFull();
+    document.getElementById("resultados").innerHTML = "";
+    document.getElementById("mapa").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    return;
+  }
+  // Ao escolher um resultado, a lista fecha (a palavra continua na caixa; tocar nela mostra de novo).
+  if (e.target.closest("[data-go], [data-ctx]")) setTimeout(() => { document.getElementById("resultados").innerHTML = ""; }, 0);
+});
 
 if (!SCALES.includes(scale)) scale = 1;
 applyScale();
